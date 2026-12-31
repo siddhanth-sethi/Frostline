@@ -1,0 +1,6 @@
+Date,Narration,Ref No,Withdrawal Amt,Deposit Amt,Closing Balance
+01/12/2026,Opening balance,,,,"18,000.00"
+01/12/2026,UPI/700000000003,700000000003,,900.00,"18,900.00"
+01/12/2026,Payment to wholesaler,WS-114,"10,000.00",,"8,900.00"
+02/12/2026,Counter sales,,,"2,400.00","11,300.00"
+02/12/2026,Counter sales,,,"1,150.00","12,450.00"
