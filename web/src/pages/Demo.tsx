@@ -83,7 +83,7 @@ export function Demo({ createBackend }: { createBackend?: BackendFactory }) {
 
   return (
     <>
-      <SiteHeader menu={!presenter}>
+      <SiteHeader menu={!presenter} wide>
         <Counters stats={stats} />
       </SiteHeader>
       <main className="page stack" style={{ maxWidth: 1440 }}>

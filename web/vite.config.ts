@@ -1,7 +1,7 @@
 /// <reference types="vitest/config" />
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
-import { copyFileSync } from 'node:fs';
+import { copyFileSync, existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
 
@@ -31,6 +31,8 @@ export default defineConfig(({ command, isPreview }) => ({
   // GitHub Pages serves the site under /frostline/. The server edition sets VITE_BASE=/.
   base: process.env.VITE_BASE ?? (command === 'build' || isPreview ? '/frostline/' : '/'),
   plugins: [react(), tailwindcss(), sitePolicy()],
+  // Asking for a file that isn't there would log an error, so the page is told at build time.
+  define: { __HAS_BENCHMARKS__: JSON.stringify(existsSync(resolve(import.meta.dirname, 'public/benchmarks.json'))) },
   worker: { format: 'es' },
   test: {
     environment: 'jsdom',

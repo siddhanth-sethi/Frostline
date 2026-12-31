@@ -5,12 +5,11 @@ const PAGES = [
   ['/demo', 'Demo'],
   ['/proof', 'Proof'],
   ['/check', 'Check an account'],
-  ['/lab', 'Lab'],
 ];
 
-export function SiteHeader({ children, menu = true }: { children?: ReactNode; menu?: boolean }) {
+export function SiteHeader({ children, menu = true, wide = false }: { children?: ReactNode; menu?: boolean; wide?: boolean }) {
   return (
-    <header className="page row no-print" style={{ justifyContent: 'space-between', paddingBottom: 12, borderBottom: '1px solid var(--color-rule)' }}>
+    <header className="page row no-print" style={{ justifyContent: 'space-between', paddingBottom: 12, borderBottom: '1px solid var(--color-rule)', ...(wide && { maxWidth: 1440 }) }}>
       <Link to="/" style={{ fontWeight: 600 }}>
         Frostline
       </Link>

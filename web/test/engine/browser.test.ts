@@ -39,6 +39,13 @@ describe('BrowserBackend', () => {
     await expect(b.runScenario('asha', 0)).rejects.toThrow('engine_load_failed');
   });
 
+  test('says the same when no worker can be started at all', async () => {
+    const b = backend(() => {
+      throw new ReferenceError('Worker is not defined');
+    });
+    await expect(b.reset()).rejects.toThrow('engine_load_failed');
+  });
+
   test('fails every waiting call if the worker itself breaks', async () => {
     const worker: WorkerLike = { onmessage: null, onerror: null, postMessage: () => {}, terminate: () => {} };
     const b = backend(() => worker);

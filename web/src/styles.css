@@ -344,6 +344,23 @@
     }
   }
 
+  /* Home: the headline beside the passbook; one column on small screens. */
+  .home-top {
+    display: grid;
+    gap: 40px;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+  }
+  @media (min-width: 900px) {
+    .home-top {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 420px);
+    }
+  }
+  .passbook {
+    border: 1px solid var(--color-ink);
+    padding: 16px;
+  }
+
   .highlight {
     outline: 2px solid var(--color-ink);
     outline-offset: 8px;

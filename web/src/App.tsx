@@ -1,5 +1,6 @@
 import { lazy, Suspense } from 'react';
 import { BrowserRouter, Route, Routes } from 'react-router';
+import { Check } from './pages/Check.tsx';
 import { Demo } from './pages/Demo.tsx';
 import { Home } from './pages/Home.tsx';
 import { Proof } from './pages/Proof.tsx';
@@ -13,6 +14,7 @@ export function App() {
         <Route path="/" element={<Home />} />
         <Route path="/demo" element={<Demo />} />
         <Route path="/proof" element={<Proof />} />
+        <Route path="/check" element={<Check />} />
         {Styleguide && (
           <Route
             path="/styleguide"

@@ -53,6 +53,9 @@ export interface AccountInfo {
   out: number;
 }
 
+/** A payment as [id, from, to, amount in paise, time in ms]. */
+export type PaymentTuple = [number, number, number, number, number];
+
 export interface SimOptions {
   rate: number;
   accounts: number;
@@ -90,6 +93,7 @@ export type Method =
   | 'runScenario'
   | 'trace'
   | 'account'
+  | 'load'
   | 'firstHolds'
   | 'reset';
 export interface Request {

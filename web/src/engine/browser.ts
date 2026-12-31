@@ -3,6 +3,7 @@ import {
   EngineError,
   type AccountInfo,
   type Method,
+  type PaymentTuple,
   type Reply,
   type Request,
   type ScenarioName,
@@ -35,7 +36,13 @@ export class BrowserBackend implements TraceBackend {
   private broken = false;
 
   constructor(create: () => WorkerLike = startWorker) {
-    this.worker = create();
+    try {
+      this.worker = create();
+    } catch {
+      // A browser without workers: the same as an engine that would not load.
+      this.broken = true;
+      this.worker = { postMessage: () => {}, terminate: () => {}, onmessage: null, onerror: null };
+    }
     this.worker.onmessage = ({ data }) => this.receive(data);
     this.worker.onerror = () => {
       this.broken = true;
@@ -61,6 +68,10 @@ export class BrowserBackend implements TraceBackend {
   }
   account(no: number): Promise<AccountInfo> {
     return this.call('account', no);
+  }
+  /** Adds hand-made payments, for the small ledgers the pages build themselves. */
+  load(payments: PaymentTuple[]): Promise<void> {
+    return this.call('load', payments);
   }
   firstHolds(balance: number, disputed: number[]): Promise<number[]> {
     return this.call('firstHolds', balance, disputed);

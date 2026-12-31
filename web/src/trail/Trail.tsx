@@ -30,7 +30,8 @@ function useWidth<T extends HTMLElement>(fallback: number) {
 
 export function Trail({ result, marked, animate = false }: TrailProps) {
   const { ref, width } = useWidth<HTMLDivElement>(800);
-  const layout = useMemo(() => layoutTrail(result, width), [result, width]);
+  // Less the room around the edge, so a trail that fits is not clipped.
+  const layout = useMemo(() => layoutTrail(result, width - 8), [result, width]);
   const [active, setActive] = useState<string | null>(null);
   const column = new Map(layout.nodes.map((n) => [n.id, n.column]));
   const after = (layers: number) => (animate ? { animationDelay: `${Math.max(0, layers) * LAYER_MS}ms` } : undefined);

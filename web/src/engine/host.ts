@@ -1,6 +1,13 @@
 // The browser engine and its simulator clock. Runs inside the Web Worker.
 import type { EngineModule, VectorDouble, WebEngine } from '../wasm/frostline.js';
-import { EngineError, type Method, type SimOptions, type Stats, type TraceQuery } from './types.ts';
+import {
+  EngineError,
+  type Method,
+  type PaymentTuple,
+  type SimOptions,
+  type Stats,
+  type TraceQuery,
+} from './types.ts';
 
 export const PRELOAD = 200_000;
 export const MAX_PAYMENTS = 1_000_000;
@@ -39,6 +46,9 @@ export class EngineHost {
         return this.trace(args[0] as TraceQuery);
       case 'account':
         return JSON.parse(this.engine.account(args[0] as number, -1));
+      case 'load':
+        for (const p of args[0] as PaymentTuple[]) this.engine.add(...p);
+        return this.sendStats();
       case 'firstHolds':
         return this.firstHolds(args[0] as number, args[1] as number[]);
       case 'reset':
