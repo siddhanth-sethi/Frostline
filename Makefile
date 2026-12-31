@@ -21,3 +21,12 @@ test-tsan: engine-image
 
 clean:
 	-docker volume rm frostline-build
+
+.PHONY: web-dev test-web
+
+web-dev:
+	npm run dev -w web
+
+test-web:
+	npm run test -w web
+	npm run build -w web
