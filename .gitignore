@@ -1,0 +1,11 @@
+.DS_Store
+.check-passed
+node_modules/
+build/
+dist/
+coverage/
+test-results/
+playwright-report/
+reports/
+.stryker-tmp/
+*.tsbuildinfo
