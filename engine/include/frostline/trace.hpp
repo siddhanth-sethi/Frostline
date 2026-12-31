@@ -40,6 +40,9 @@ struct TraceResult {
   bool truncated = false;
 };
 
+// Follows the reported money forward. Never throws: a bad request sets `error`.
+TraceResult trace(LedgerReader& ledger, const TraceRequest& request);
+
 // Shares `take` out in proportion to `parts`, using largest remainder so the shares add up
 // exactly. Equal remainders: lower index first. Needs 0 <= take <= sum(parts).
 std::vector<Paise> splitProportional(std::span<const Paise> parts, Paise take);

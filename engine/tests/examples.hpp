@@ -3,6 +3,7 @@
 // fast one are held to the same hand-worked numbers.
 #include <gtest/gtest.h>
 
+#include <algorithm>
 #include <functional>
 #include <map>
 #include <string>
@@ -28,7 +29,13 @@ inline const TracedAccount* find(const TraceResult& r, AcctNo no) {
   return nullptr;
 }
 
-inline void expectOfficialExample1(const Tracer& trace) {
+inline const std::vector<Rule> kEveryRule = {Rule::VictimsFirst, Rule::OldestFirst, Rule::Proportional};
+
+inline bool wanted(const std::vector<Rule>& rules, Rule r) {
+  return std::find(rules.begin(), rules.end(), r) != rules.end();
+}
+
+inline void expectOfficialExample1(const Tracer& trace, const std::vector<Rule>& rules = kEveryRule) {
   const Scenario s = scenario("official-1");
   const std::map<Rule, std::vector<Paise>> left = {
       {Rule::VictimsFirst, {0, 800000, 15000000}},  // the official answer
@@ -36,6 +43,7 @@ inline void expectOfficialExample1(const Tracer& trace) {
       {Rule::Proportional, {13040, 874143, 15000000}},
   };
   for (const auto& [rule, want] : left) {
+    if (!wanted(rules, rule)) continue;
     SCOPED_TRACE("rule " + std::to_string(int(rule)));
     const TraceResult r = trace(paymentsOf(s), {rule, s.reports});
     ASSERT_EQ(r.error, "");
@@ -47,7 +55,7 @@ inline void expectOfficialExample1(const Tracer& trace) {
   }
 }
 
-inline void expectOfficialExample2(const Tracer& trace) {
+inline void expectOfficialExample2(const Tracer& trace, const std::vector<Rule>& rules = kEveryRule) {
   const Scenario s = scenario("official-2");
   const std::vector<Paise> official = {6944697, 3128882, 4069508, 4069508, 2441705};
   const std::map<Rule, std::vector<Paise>> left = {
@@ -56,6 +64,7 @@ inline void expectOfficialExample2(const Tracer& trace) {
       {Rule::OldestFirst, {3810000, 3844300, 5000000, 5000000, 3000000}},
   };
   for (const auto& [rule, want] : left) {
+    if (!wanted(rules, rule)) continue;
     SCOPED_TRACE("rule " + std::to_string(int(rule)));
     const TraceResult r = trace(paymentsOf(s), {rule, s.reports});
     ASSERT_EQ(r.error, "");
@@ -67,7 +76,7 @@ inline void expectOfficialExample2(const Tracer& trace) {
 }
 
 // Asha's story: what each account holds, what left as cash, and the balances.
-inline void expectAshaStory(const Tracer& trace) {
+inline void expectAshaStory(const Tracer& trace, const std::vector<Rule>& rules = kEveryRule) {
   const Scenario s = scenario("asha");
   // `touched` is the total balance of the accounts the stolen money reached. Under
   // oldest_first Ravi pays out of its own money, so the wholesaler is not one of them.
@@ -78,6 +87,7 @@ inline void expectAshaStory(const Tracer& trace) {
       {Rule::Proportional, {1910000, 1285714, 42381, 47619, 1714286, 17300000}},
   };
   for (const auto& [rule, want] : rows) {
+    if (!wanted(rules, rule)) continue;
     SCOPED_TRACE("rule " + std::to_string(int(rule)));
     const TraceResult r = trace(paymentsOf(s), {rule, s.reports});
     ASSERT_EQ(r.error, "");
