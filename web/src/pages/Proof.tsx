@@ -122,7 +122,8 @@ export function Proof({ createBackend }: { createBackend?: BackendFactory }) {
             </section>
           </>
         )}
-        <Benchmarks />
+        {/* After the examples, so that it never loads first and then jumps down the page. */}
+        {(results || failed) && <Benchmarks />}
       </main>
     </>
   );

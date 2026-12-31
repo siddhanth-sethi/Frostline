@@ -8,7 +8,7 @@ const data = JSON.parse(readFileSync('web/public/benchmarks.json', 'utf8'));
 const table = [
   '| Measure | Result | Target |',
   '|---|---|---|',
-  ...data.results.map((r) => `| ${r.name} | ${r.value} | ${r.target ?? ''} |`),
+  ...data.results.map((r) => `| ${r.name} | ${r.value} | ${r.target ?? ''}${r.met === false ? ' (missed)' : ''} |`),
   '',
   `Measured ${data.date} at commit ${data.commit} on ${data.machine.cpu}, ${data.machine.cores} cores, ` +
     `${data.machine.memory}; ${data.machine.disk}; ${data.machine.os}.`,

@@ -6,7 +6,7 @@ export interface BenchmarkFile {
   date: string;
   commit: string;
   machine: { cpu: string; cores: number; memory: string; disk: string; os: string };
-  results: { name: string; value: string; target?: string }[];
+  results: { name: string; value: string; target?: string; met?: boolean }[];
 }
 
 export function Benchmarks({ present = __HAS_BENCHMARKS__ }: { present?: boolean }) {
@@ -26,7 +26,7 @@ export function Benchmarks({ present = __HAS_BENCHMARKS__ }: { present?: boolean
   if (!data) return null;
   const { machine } = data;
   return (
-    <section className="section stack">
+    <section className="section stack benchmarks">
       <h2>Server benchmarks</h2>
       <p className="small quiet">
         Measured on {data.date} at commit {data.commit}: {machine.cpu}, {machine.cores} cores, {machine.memory},{' '}
@@ -35,7 +35,10 @@ export function Benchmarks({ present = __HAS_BENCHMARKS__ }: { present?: boolean
       <LedgerTable
         caption="Server benchmarks"
         columns={[{ head: 'Measure' }, { head: 'Result', numeric: true }, { head: 'Target', numeric: true }]}
-        rows={data.results.map((r) => ({ key: r.name, cells: [r.name, r.value, r.target ?? ''] }))}
+        rows={data.results.map((r) => ({
+          key: r.name,
+          cells: [r.name, r.value, r.met === false ? `${r.target} (missed)` : (r.target ?? '')],
+        }))}
       />
     </section>
   );

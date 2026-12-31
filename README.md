@@ -62,7 +62,7 @@ The server also runs as a single engine, without the coordinator.
 | Durable ingest, one engine | 285,656 payments/s | ≥ 50,000/s |
 | Durable ingest, four shards on one machine | 237,848 payments/s | record only |
 | Recovery of 10 million payments | 5.0 s | ≤ 15 s |
-| Trace, victims_first, p50 / p95 / p99 | 5.33 / 56.77 / 128.55 ms | p99 ≤ 5 ms |
+| Trace, victims_first, p50 / p95 / p99 | 5.33 / 56.77 / 128.55 ms | p99 ≤ 5 ms (missed) |
 | Trace, oldest_first, p50 / p95 / p99 | 0.02 / 0.20 / 0.86 ms |  |
 | Trace, proportional, p50 / p95 / p99 | 10.39 / 305.58 / 898.20 ms |  |
 | Ledger memory | 98 bytes a payment |  |

@@ -64,7 +64,7 @@ test('shows benchmarks only when the file was built in, with the machine they ca
     date: '2027-01-01',
     commit: 'abc1234',
     machine: { cpu: 'Some CPU', cores: 8, memory: '16 GB', disk: 'SSD', os: 'Linux' },
-    results: [{ name: 'Durable ingest', value: '1/s', target: '2/s' }, { name: 'Cluster', value: '3/s' }],
+    results: [{ name: 'Durable ingest', value: '1/s', target: '2/s', met: false }, { name: 'Cluster', value: '3/s' }],
   };
   const fetch = vi.fn(async () => ({ ok: true, json: async () => file }));
   vi.stubGlobal('fetch', fetch);
@@ -73,7 +73,7 @@ test('shows benchmarks only when the file was built in, with the machine they ca
   expect(fetch).not.toHaveBeenCalled();
   unmount();
   render(<Benchmarks present />);
-  expect(await screen.findByRole('table', { name: 'Server benchmarks' })).toHaveTextContent('Durable ingest1/s2/s');
+  expect(await screen.findByRole('table', { name: 'Server benchmarks' })).toHaveTextContent('Durable ingest1/s2/s (missed)Cluster3/s');
   expect(screen.getByText(/Some CPU, 8 cores/)).toBeInTheDocument();
 });
 
