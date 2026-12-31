@@ -65,8 +65,8 @@ ${results.map((r) => `| ${r.name} | ${r.value} | ${r.target ?? ''} | ${r.met ===
 ## How each was measured
 
 - **Ingest:** \`loadgen\`, 4 streams, batches of 500, 60 seconds. Every batch is synced to the log before it is answered.
-- **Recovery:** a log of ${count(number('payments'))} simulated payments (plus opening balances), timed from start to ready, with the state hash checked.
-- **Traces:** 1,000 traces per rule on ${count(number('payments'))} simulated payments held in memory. Each reports one payment picked at random from the whole run, the same 1,000 for every rule. Steps taken (median / p99): victims_first ${count(number('victims_first_events_p50'))} / ${count(number('victims_first_events_p99'))}, oldest_first ${count(number('oldest_first_events_p50'))} / ${count(number('oldest_first_events_p99'))}, proportional ${count(number('proportional_events_p50'))} / ${count(number('proportional_events_p99'))}. Traces cut off at the limit of 1,000,000 steps: ${count(number('victims_first_truncated'))}, ${count(number('oldest_first_truncated'))}, ${count(number('proportional_truncated'))}.
+- **Recovery:** a log of ${count(number('recovery_payments'))} simulated payments, counting the opening balances, timed from start to ready, with the state hash checked.
+- **Traces:** 1,000 traces per rule on ${count(number('payments'))} simulated payments, counting the opening balances, held in memory. Each reports one payment picked at random from the whole run, the same 1,000 for every rule. Steps taken (median / p99): victims_first ${count(number('victims_first_events_p50'))} / ${count(number('victims_first_events_p99'))}, oldest_first ${count(number('oldest_first_events_p50'))} / ${count(number('oldest_first_events_p99'))}, proportional ${count(number('proportional_events_p50'))} / ${count(number('proportional_events_p99'))}. Traces cut off at the limit of 1,000,000 steps: ${count(number('victims_first_truncated'))}, ${count(number('oldest_first_truncated'))}, ${count(number('proportional_truncated'))}.
 
 ## Read these with care
 

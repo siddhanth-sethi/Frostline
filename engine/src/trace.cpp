@@ -12,7 +12,10 @@ namespace {
 
 using Taint = std::vector<Paise>;
 
-constexpr uint32_t kPage = 32;  // outflows fetched per account at a time
+// Outflows fetched per account at a time: a few at first, doubling while they keep being
+// used. An account is often visited once and pays out once, and each fetched outflow costs a
+// search of its balance under `proportional`.
+constexpr uint32_t kFirstPage = 4, kPage = 32;
 
 Paise sum(const Taint& t) { return std::accumulate(t.begin(), t.end(), Paise{0}); }
 
@@ -66,6 +69,7 @@ struct Active {
   Taint taint;
   Paise total = 0, received = 0;
   std::deque<Outflow> page;  // the next outflows, oldest first
+  uint32_t fetch = kFirstPage;
   Key cursor{std::numeric_limits<TimeMs>::min(), 0};  // everything up to here is done
   bool queued = false;
 };
@@ -172,8 +176,9 @@ class Walk {
     Active& a = act_[i];
     if (a.queued || a.total == 0) return;
     if (a.page.empty()) {
-      ledger_.outflowsAfter(a.no, a.cursor, req_.asOf, kPage, req_.rule == Rule::Proportional, buffer_);
+      ledger_.outflowsAfter(a.no, a.cursor, req_.asOf, a.fetch, req_.rule == Rule::Proportional, buffer_);
       a.page.assign(buffer_.begin(), buffer_.end());
+      a.fetch = std::min(a.fetch * 2, kPage);
     }
     if (a.page.empty()) return;  // the money stays here
     heap_.push({keyOf(a.page.front().pay), 0, i});
@@ -200,7 +205,10 @@ class Walk {
     b.received += sum(moved);
     if (b.queued) return;
     // Outflows before this money arrived could not have carried it.
-    while (!b.page.empty() && !(keyOf(p) < keyOf(b.page.front().pay))) b.page.pop_front();
+    while (!b.page.empty() && !(keyOf(p) < keyOf(b.page.front().pay))) {
+      b.page.pop_front();
+      b.fetch = kFirstPage;  // what was fetched ahead went unused
+    }
     if (b.cursor < keyOf(p)) b.cursor = keyOf(p);
     queueNext(i);
   }
