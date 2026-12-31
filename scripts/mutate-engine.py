@@ -33,6 +33,7 @@ class Edit:
 
 
 LEDGER, TRACE = "src/ledger.cpp", "src/trace.cpp"
+WAL, WRITER = "src/wal.cpp", "src/durable.cpp"
 
 MUTATIONS = [
     ("findByCum uses < instead of <=",
@@ -65,6 +66,12 @@ MUTATIONS = [
      [Edit(TRACE, ": splitWithOwn(a, o);",
            ": splitWithOwn(a, o);\n"
            "    if (req_.rule == Rule::VictimsFirst && sum(moved) < 100) moved.assign(moved.size(), 0);")]),
+    ("recovery ignores a bad checksum",
+     [Edit(WAL, "if (crc32c(bytes.data() + at + kRecordPrefix, length) != get<uint32_t>(bytes, at + 4)) return 0;",
+           ";")]),
+    ("the answer is sent before the data is synced",
+     [Edit(WRITER, "    if (!log_->sync()) {", "    answer(group);\n    if (!log_->sync()) {"),
+      Edit(WRITER, "  answer(group);  // only after the data is synced and applied", "  ;")]),
 ]
 
 
