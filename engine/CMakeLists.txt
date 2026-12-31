@@ -45,6 +45,8 @@ target_link_libraries(frost_core PUBLIC Threads::Threads)
 
 add_executable(frostline-cli tools/cli.cpp)
 target_link_libraries(frostline-cli PRIVATE frost_core)
+add_executable(bench tools/bench.cpp)
+target_link_libraries(bench PRIVATE frost_core)
 
 file(GLOB TEST_SOURCES CONFIGURE_DEPENDS tests/*.cpp)
 add_executable(engine_tests ${TEST_SOURCES})

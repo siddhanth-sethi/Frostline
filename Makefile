@@ -146,3 +146,10 @@ server-smoke:
 
 cluster-test: engine-image
 	$(IN) scripts/cluster-test.sh
+
+.PHONY: bench
+
+# Minutes of heavy work on an otherwise idle machine. Writes BENCHMARKS.md and benchmarks.json.
+bench: engine-image
+	$(IN) scripts/bench.sh
+	node scripts/bench-report.mjs
