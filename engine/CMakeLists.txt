@@ -32,7 +32,7 @@ include(GoogleTest)
 
 set(FROST_INCLUDES ${CMAKE_CURRENT_SOURCE_DIR}/include)
 
-add_library(frost_core STATIC src/ledger.cpp src/trace.cpp)
+add_library(frost_core STATIC src/ledger.cpp src/trace.cpp src/scenarios.cpp)
 target_include_directories(frost_core PUBLIC ${FROST_INCLUDES})
 target_include_directories(frost_core SYSTEM PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/third_party)
 target_link_libraries(frost_core PUBLIC Threads::Threads)
