@@ -24,6 +24,7 @@ class Ledger : public LedgerReader {
   explicit Ledger(Owns owns = {}) : owns_(std::move(owns)) {}
 
   AddResult add(const Payment& p);
+  AddResult check(const Payment& p) const;  // what add() would say, changing nothing
   // Recovery: store() everything, then buildIndexes() once, on several threads.
   AddResult store(const Payment& p);
   void buildIndexes(unsigned threads);

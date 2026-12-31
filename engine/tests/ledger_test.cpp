@@ -32,6 +32,15 @@ TEST(Add, RejectsEveryBadPaymentAndChangesNothing) {
   EXPECT_EQ(ledger.balanceAt(A, 100), -10);
 }
 
+TEST(Add, CheckSaysWhatAddWouldWithoutChangingAnything) {
+  Ledger ledger;
+  EXPECT_EQ(ledger.check({1, A, B, 10, 1}), AddResult::Added);
+  EXPECT_EQ(ledger.paymentCount(), 0u);
+  ledger.add({1, A, B, 10, 1});
+  EXPECT_EQ(ledger.check({1, A, B, 10, 1}), AddResult::Duplicate);
+  EXPECT_EQ(ledger.check({2, A, A, 10, 1}), AddResult::SameAccount);
+}
+
 TEST(Add, ADuplicateIdChangesNothing) {
   Ledger ledger;
   ASSERT_EQ(ledger.add({1, A, B, 10, 1}), AddResult::Added);

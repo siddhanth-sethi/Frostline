@@ -13,8 +13,7 @@ AcctIdx Ledger::open(AcctNo no) {
   return i;
 }
 
-// Checks a payment and stores it, but does not put it in any account's list.
-AddResult Ledger::accept(const Payment& p, PayIdx& idx) {
+AddResult Ledger::check(const Payment& p) const {
   if (p.amount <= 0 || p.amount > kMaxAmount) return AddResult::BadAmount;
   if (p.from == p.to) return AddResult::SameAccount;
   if (p.id == 0 || p.from == 0 || p.to == 0) return AddResult::BadId;
@@ -23,6 +22,13 @@ AddResult Ledger::accept(const Payment& p, PayIdx& idx) {
   constexpr Paise kFull = std::numeric_limits<Paise>::max() - kMaxAmount;
   if (const Account* a = accounts_.find(p.from); a && a->out.total > kFull) return AddResult::BadAmount;
   if (const Account* a = accounts_.find(p.to); a && a->in.total > kFull) return AddResult::BadAmount;
+  return AddResult::Added;
+}
+
+// Checks a payment and stores it, but does not put it in any account's list.
+AddResult Ledger::accept(const Payment& p, PayIdx& idx) {
+  const AddResult verdict = check(p);
+  if (verdict != AddResult::Added) return verdict;
 
   idx = pays_.push({p.id, p.ts, p.amount, open(p.from), open(p.to)});
   ids_.emplace(p.id, idx);
