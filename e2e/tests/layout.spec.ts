@@ -33,6 +33,16 @@ test('on a phone the running counts have a line of their own', async ({ page }) 
   expect(await width()).toBeGreaterThan(header - 40);
 });
 
+test('the checker result fits a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('check');
+  await page.getByRole('button', { name: 'Try it with a sample' }).click();
+  await page.getByRole('checkbox', { name: /700000000003/ }).check();
+  await expect(page.getByRole('heading', { name: '4. Your request' })).toBeVisible();
+  const wide = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  expect(wide).toBeLessThanOrEqual(0);
+});
+
 test('on a phone the trail is a list by layer', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('demo?step=6');

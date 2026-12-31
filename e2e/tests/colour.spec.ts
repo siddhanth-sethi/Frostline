@@ -44,6 +44,14 @@ for (const path of [...PAGES, 'demo?step=3', 'demo?step=6', 'demo?step=8']) {
   });
 }
 
+test('the checker result uses only the palette, with blue for disputed money', async ({ page }) => {
+  await page.goto('check');
+  await page.getByRole('button', { name: 'Try it with a sample' }).click();
+  await page.getByRole('checkbox', { name: /700000000003/ }).check();
+  await expect(page.getByRole('heading', { name: '4. Your request' })).toBeVisible();
+  expect(await strays(page)).toEqual([]);
+});
+
 test('nothing is blue before the fraud is reported', async ({ page }) => {
   await page.goto('demo?step=4');
   await atStep(page, 4);

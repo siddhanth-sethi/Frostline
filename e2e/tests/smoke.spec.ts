@@ -10,6 +10,13 @@ for (const path of PAGES) {
   });
 }
 
+test('the checker reads its sample and says what to release', async ({ page }) => {
+  await page.goto('check');
+  await page.getByRole('button', { name: 'Try it with a sample' }).click();
+  await page.getByRole('checkbox', { name: /700000000003/ }).check();
+  await expect(page.getByTestId('printed-letter')).toContainText('remaining ₹11,550 be released');
+});
+
 test('the engine loads and the demo runs to step 6 with the right amounts', async ({ page }) => {
   await page.goto('demo');
   await atStep(page, 1);

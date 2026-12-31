@@ -29,7 +29,7 @@ export function buildLetter(f: LetterFields): string {
           .join('\n')}`;
 
   return [
-    `Subject: Request to limit the hold on ${account} to the disputed amount`,
+    `Subject: Request to limit the hold on ${last4 ? account : 'my account'} to the disputed amount`,
     '',
     'To the Branch Manager,',
     '',

@@ -96,6 +96,7 @@ describe('the letter', () => {
 
   test('leaves no blank lines, gaps or "undefined" where a field is empty', () => {
     const text = buildLetter({ ...fields, last4: ' ', complaint: '', credits: [{ ...fields.credits[0], reference: '' }] });
+    expect(text).toContain('Subject: Request to limit the hold on my account to the disputed amount\n');
     expect(text).toContain('A hold has been placed on my account.\nThe disputed credit is ₹900, received on 1 Dec 2026.\n');
     expect(text).not.toMatch(/undefined|ending|Complaint|reference \.|\n\n\n| \.|\{/);
   });

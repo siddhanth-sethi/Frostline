@@ -29,6 +29,14 @@ test('the table view and presenter view are accessible too', async ({ page }) =>
   expect(await serious(page)).toEqual([]);
 });
 
+test('the checker result is accessible', async ({ page }) => {
+  await page.goto('check');
+  await page.getByRole('button', { name: 'Try it with a sample' }).click();
+  await page.getByRole('checkbox', { name: /700000000003/ }).check();
+  await expect(page.getByRole('heading', { name: '4. Your request' })).toBeVisible();
+  expect(await serious(page)).toEqual([]);
+});
+
 test('step captions are announced', async ({ page }) => {
   await page.goto('demo?step=4');
   await expect(stepCaption(page)).toHaveAttribute('aria-live', 'polite');
