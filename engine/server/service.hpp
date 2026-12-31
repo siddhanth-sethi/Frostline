@@ -1,6 +1,7 @@
 #pragma once
 // The gRPC face of one engine (SERVER S3).
 #include <atomic>
+#include <chrono>
 #include <memory>
 #include <mutex>
 #include <string>
@@ -18,7 +19,8 @@ class SimRunner {
   using Send = std::function<bool(std::vector<Payment>)>;
   explicit SimRunner(Send send) : send_(std::move(send)) {}
   ~SimRunner() { stop(); }
-  void start(uint32_t rate, uint32_t accounts, uint64_t seed);
+  // `made` is how many simulated payments are already saved.
+  void start(uint32_t rate, uint32_t accounts, uint64_t seed, uint64_t made);
   void stop();
 
  private:
@@ -48,9 +50,13 @@ class EngineService : public frostline::v1::Engine::Service {
 
  private:
   grpc::Status save(std::vector<Payment> payments, frostline::v1::AddPaymentsReply* reply);
+  uint64_t simulatedSoFar();
 
   DurableLedger& ledger_;
   const bool demo_;
+  const uint64_t startedMs_ = uint64_t(std::chrono::duration_cast<std::chrono::milliseconds>(
+                                           std::chrono::system_clock::now().time_since_epoch())
+                                           .count());
   std::atomic<bool> ready_ = false;
   std::atomic<uint64_t> lastTraceMicros_ = 0;
   SimRunner sim_;

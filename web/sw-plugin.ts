@@ -34,7 +34,9 @@ self.addEventListener('activate', (event) => {
 });
 self.addEventListener('fetch', (event) => {
   const request = event.request;
-  if (request.method !== 'GET' || new URL(request.url).origin !== self.location.origin) return;
+  const url = new URL(request.url);
+  if (request.method !== 'GET' || url.origin !== self.location.origin) return;
+  if (url.pathname.startsWith('/api/')) return; // live answers only
   if (request.mode === 'navigate') {
     // Pages come from the network when there is one, so a new version shows at once.
     event.respondWith(fetch(request).catch(() => caches.match(SHELL, { ignoreVary: true })));

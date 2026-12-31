@@ -61,8 +61,9 @@ test('opens any page from the cache with no network', async () => {
   expect(await sw.get('/p/demo', 'navigate')).toBe('cached /p/index.html');
 });
 
-test('leaves other sites and non-GET requests alone', async () => {
+test('leaves other sites, non-GET requests and the API alone', async () => {
   const sw = start();
+  expect(await sw.get('/api/stats')).toBeUndefined();
   expect(await sw.get('/x', 'cors', 'POST')).toBeUndefined();
   expect(await sw.get('/x', 'cors', 'GET', 'https://other.example')).toBeUndefined();
 });

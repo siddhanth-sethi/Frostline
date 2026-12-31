@@ -39,7 +39,8 @@ export interface TraceResult {
 }
 
 export interface Stats {
-  state: 'idle' | 'loading' | 'running' | 'paused' | 'full' | 'recovering';
+  // The browser engine uses the first five; the server says ready, recovering or down.
+  state: 'idle' | 'loading' | 'running' | 'paused' | 'full' | 'ready' | 'recovering' | 'down';
   payments: number;
   accounts: number;
   perSecond: number;

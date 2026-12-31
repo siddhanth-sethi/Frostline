@@ -33,6 +33,7 @@ export interface Stats {
   lastTraceMicros: number;
   recovery: { payments: number; millis: number; tornBytes: number; verified: boolean } | null;
   shards: { id: number; state: string; payments: number }[];
+  startedMs: number;
 }
 
 export interface Engine {

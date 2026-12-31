@@ -45,7 +45,7 @@ export const atStep = async (page: Page, step: number) => {
   await expect(stepCaption(page)).toHaveText(CAPTIONS[step - 1]);
 };
 
-export const PAGES = ['', 'demo', 'proof', 'check'];
+export const PAGES = ['', 'demo', 'proof', 'check', 'lab'];
 
 /** Waits until a page has finished working things out. */
 export async function settled(page: Page, path: string) {

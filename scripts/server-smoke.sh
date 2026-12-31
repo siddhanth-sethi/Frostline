@@ -10,3 +10,5 @@ trap 'compose down -v >/dev/null 2>&1 || true' EXIT
 
 compose up -d --build --quiet-pull >/dev/null
 node scripts/server-check.mjs "$BASE"
+# The Lab page itself, in a browser.
+SITE_URL="$BASE/" SERVER_EDITION=1 npm run test -w e2e -- --project=chromium lab-server.spec.ts

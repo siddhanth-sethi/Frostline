@@ -103,7 +103,7 @@ visual:
 	scripts/visual.sh
 
 visual-update:
-	scripts/visual.sh --update-snapshots
+	scripts/visual.sh --update-snapshots=all
 
 .PHONY: smoke
 

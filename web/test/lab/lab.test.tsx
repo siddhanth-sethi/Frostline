@@ -1,0 +1,171 @@
+import { act, fireEvent, render, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router';
+import { afterEach, describe, expect, test, vi } from 'vitest';
+import { ServerBackend, type ServerStats } from '../../src/engine/server.ts';
+import { EngineError } from '../../src/engine/types.ts';
+import { follow, killed } from '../../src/lab/events.ts';
+import { RateChart } from '../../src/lab/RateChart.tsx';
+import { Lab, type LabProps } from '../../src/pages/Lab.tsx';
+
+class FakeEvents {
+  static last: FakeEvents;
+  closed = false;
+  private listener: (e: { data: string }) => void = () => {};
+  constructor(readonly url: string) {
+    FakeEvents.last = this;
+  }
+  addEventListener(_: string, fn: (e: { data: string }) => void) {
+    this.listener = fn;
+  }
+  close() {
+    this.closed = true;
+  }
+  send(stats: object) {
+    act(() => this.listener({ data: JSON.stringify(stats) }));
+  }
+}
+
+const STATS = {
+  state: 'ready', payments: 1000, accounts: 5, lsn: 1000, stateHash: 'abc', perSecond: 500, commitP99Ms: 2.25,
+  lastTraceMicros: 3, recovery: { payments: 0, millis: 0, tornBytes: 0, verified: true }, shards: [], startedMs: 100,
+} as unknown as ServerStats;
+
+const answer = (body: object, ok = true) => ({ ok, json: async () => body });
+function api(handler: (path: string, init?: RequestInit) => object = () => ({ engine: 'up' })) {
+  const fetch = vi.fn(async (url: string, init?: RequestInit) => answer(handler(url, init)));
+  vi.stubGlobal('fetch', fetch);
+  vi.stubGlobal('EventSource', FakeEvents);
+  return fetch;
+}
+const open = (props: LabProps) =>
+  render(
+    <MemoryRouter>
+      <Lab {...props} />
+    </MemoryRouter>,
+  );
+afterEach(() => vi.unstubAllGlobals());
+
+describe('without an engine', () => {
+  test('the public site says how to run it, and asks for nothing', () => {
+    const fetch = api();
+    open({ hasApi: false, hasVideo: false });
+    expect(screen.getByText(/runs on your own machine/)).toBeInTheDocument();
+    expect(screen.getByText(/make up/)).toBeInTheDocument();
+    expect(document.querySelector('video')).toBeNull();
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  test('shows the recording if there is one', () => {
+    open({ hasApi: false, hasVideo: true });
+    expect(document.querySelector('video')).toHaveAttribute('src', expect.stringContaining('media/crash.mp4'));
+  });
+
+  test('says the same when the API does not answer', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => Promise.reject(new Error('refused'))));
+    open({ hasApi: true, hasVideo: false });
+    expect(await screen.findByText(/runs on your own machine/)).toBeInTheDocument();
+  });
+});
+
+describe('with an engine', () => {
+  test('shows the figures, starts traffic and follows a crash to recovery', async () => {
+    const fetch = api();
+    const view = open({ hasApi: true, hasVideo: false });
+    expect(await screen.findByText('Waiting for the engine…')).toBeInTheDocument();
+    const events = FakeEvents.last;
+    expect(events.url).toBe('/api/stats/stream');
+    events.send(STATS);
+    expect(screen.getByText('Payments saved').nextSibling).toHaveTextContent('1,000');
+    expect(screen.getByText('Commit time, p99').nextSibling).toHaveTextContent('2.3 ms');
+    expect(screen.getByTestId('hash')).toHaveTextContent('abc');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Start traffic' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Stop traffic' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Crash the engine' }));
+    expect(screen.getByText('Killed at 1,000 payments')).toBeInTheDocument();
+    expect(fetch).toHaveBeenCalledWith('/api/demo/crash', { method: 'POST' });
+    expect(fetch).toHaveBeenCalledWith('/api/sim/stop', { method: 'POST' });
+    expect(fetch).toHaveBeenCalledWith('/api/sim/start', expect.objectContaining({ method: 'POST' }));
+
+    events.send(STATS); // the old process has not gone yet
+    events.send({ state: 'down' });
+    events.send({ state: 'recovering' });
+    expect(screen.getByText('The engine is recovering.')).toBeInTheDocument();
+    events.send({ ...STATS, payments: 1500, startedMs: 200, recovery: { payments: 1500, millis: 9, tornBytes: 0, verified: true } });
+    expect(screen.getByText(/^Back in \d+\.\d s\. 1,500 payments\. Hash matches\.$/)).toBeInTheDocument();
+    expect(screen.getAllByRole('listitem').map((li) => li.textContent?.split(' ')[0])).toEqual([
+      'Back', 'Recovering', 'Killed',
+    ]);
+    view.unmount();
+    expect(events.closed).toBe(true);
+  });
+
+  test('lists shards and reports a failed action', async () => {
+    api((url) => (url.endsWith('health') ? { engine: 'up' } : {}));
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string) =>
+        url.endsWith('health') ? answer({ engine: 'up' }) : answer({ error: { code: 'engine_down' } }, false),
+      ),
+    );
+    open({ hasApi: true, hasVideo: false });
+    await screen.findByText('Waiting for the engine…');
+    FakeEvents.last.send({ ...STATS, shards: [{ id: 0, state: 'ready', payments: 7 }] });
+    expect(screen.getByRole('table', { name: 'Shards' })).toHaveTextContent('Shard 0ready7');
+    fireEvent.click(screen.getByRole('button', { name: 'Start traffic' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('That did not work: engine_down.');
+  });
+});
+
+describe('ServerBackend', () => {
+  test('speaks the API of SERVER S5', async () => {
+    const calls: [string, string][] = [];
+    api((url, init) => {
+      calls.push([init?.method ?? 'GET', url]);
+      return { no: 1 };
+    });
+    const b = new ServerBackend();
+    await b.runScenario('asha', 1);
+    await b.trace({ rule: 'victims_first', reports: [1] });
+    expect(await b.account(5)).toEqual({ no: 1 });
+    await b.reset();
+    expect(calls).toEqual([
+      ['POST', '/api/sim/scenario'],
+      ['POST', '/api/trace'],
+      ['GET', '/api/accounts/5'],
+      ['POST', '/api/sim/stop'],
+    ]);
+  });
+
+  test('passes on the error code, or engine_down when there is none', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => answer({ error: { code: 'unknown_payment' } }, false)));
+    await expect(new ServerBackend().account(1)).rejects.toEqual(new EngineError('unknown_payment'));
+    vi.stubGlobal('fetch', vi.fn(async () => answer({}, false)));
+    await expect(new ServerBackend().account(1)).rejects.toThrow('engine_down');
+  });
+});
+
+test('a crash that loses payments or does not verify says so', () => {
+  const crash = { at: 0, payments: 100, startedMs: 1, seenDown: true };
+  const lost = follow(crash, { state: 'ready', startedMs: 2, payments: 99, recovery: { payments: 99, millis: 1, tornBytes: 0, verified: true } }, 2000);
+  expect(lost.lines).toEqual(['Back in 2.0 s. 99 payments. Hash does NOT match.']);
+  expect(follow(crash, { state: 'ready', startedMs: 2, payments: 100, recovery: null }, 10).lines[0]).toContain('does NOT');
+  expect(killed(10482113)).toBe('Killed at 1,04,82,113 payments');
+});
+
+test('the chart scales to its highest value', () => {
+  render(<RateChart values={[0, 50, 100]} capacity={3} />);
+  expect(screen.getByRole('img')).toHaveAccessibleName('Payments per second, last 60 seconds. Highest 100.');
+  expect(document.querySelector('polyline')!.getAttribute('points')).toBe('0.0,120.0 300.0,64.0 600.0,8.0');
+});
+
+// The engine can be killed, restarted and ready again between two samples of the stats.
+test('a restart nobody saw is still recognised by its new start time', () => {
+  const crash = { at: 0, payments: 10, startedMs: 1, seenDown: false };
+  const recovery = { payments: 10, millis: 1, tornBytes: 0, verified: true };
+  expect(follow(crash, { state: 'ready', startedMs: 1, payments: 10, recovery }, 500).lines).toEqual([]);
+  expect(follow(crash, { state: 'ready', startedMs: 2, payments: 10, recovery }, 900)).toEqual({
+    crash: null,
+    lines: ['Recovering', 'Back in 0.9 s. 10 payments. Hash matches.'],
+  });
+});

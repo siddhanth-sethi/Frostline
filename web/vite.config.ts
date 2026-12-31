@@ -36,10 +36,15 @@ export default defineConfig(({ command, isPreview }) => ({
   base: process.env.VITE_BASE ?? (command === 'build' || isPreview ? '/frostline/' : '/'),
   plugins: [react(), tailwindcss(), sitePolicy(), offline()],
   // Asking for a file that isn't there would log an error, so the page is told at build time.
-  define: { __HAS_BENCHMARKS__: JSON.stringify(existsSync(resolve(import.meta.dirname, 'public/benchmarks.json'))) },
+  define: {
+    __HAS_BENCHMARKS__: JSON.stringify(existsSync(resolve(import.meta.dirname, 'public/benchmarks.json'))),
+    __HAS_VIDEO__: JSON.stringify(existsSync(resolve(import.meta.dirname, 'public/media/crash.mp4'))),
+    // Only the server edition's build, and local development, have an API to talk to.
+    __HAS_API__: JSON.stringify(process.env.VITE_API === '1' || (command === 'serve' && !isPreview)),
+  },
   worker: { format: 'es' },
   // The sample statement lives with the other fixtures, one level up.
-  server: { fs: { allow: ['..'] } },
+  server: { fs: { allow: ['..'] }, proxy: { '/api': 'http://127.0.0.1:8787' } },
   test: {
     environment: 'jsdom',
     include: ['test/**/*.test.{ts,tsx}'],

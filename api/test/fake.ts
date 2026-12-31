@@ -13,6 +13,7 @@ export const STATS: Stats = {
   lastTraceMicros: 12,
   recovery: { payments: 9, millis: 2, tornBytes: 0, verified: true },
   shards: [],
+  startedMs: 1,
 };
 
 export const TRACE =

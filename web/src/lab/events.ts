@@ -1,0 +1,29 @@
+// What happened around a crash, worked out from the stream of stats.
+import type { ServerStats } from '../engine/server.ts';
+
+export interface Crash {
+  /** When the button was pressed, the engine's count then, and which process was running. */
+  at: number;
+  payments: number;
+  startedMs: number;
+  seenDown: boolean;
+}
+
+const count = (n: number) => n.toLocaleString('en-IN');
+
+/** Takes the next stats; returns what to add to the log and whether the crash is still being watched. */
+export function follow(crash: Crash, stats: Pick<ServerStats, 'state' | 'payments' | 'recovery' | 'startedMs'>, now: number) {
+  if (stats.state !== 'ready') {
+    return { crash: { ...crash, seenDown: true }, lines: crash.seenDown ? [] : ['Recovering'] };
+  }
+  // Still the old process answering. A restart shows as a new start time, even when the
+  // engine was back before anyone saw it gone.
+  if (stats.startedMs === crash.startedMs) return { crash, lines: [] };
+  const seconds = ((now - crash.at) / 1000).toFixed(1);
+  const back = stats.recovery?.payments ?? stats.payments;
+  const match = stats.recovery?.verified && back >= crash.payments ? 'Hash matches.' : 'Hash does NOT match.';
+  const lines = [`Back in ${seconds} s. ${count(back)} payments. ${match}`];
+  return { crash: null, lines: crash.seenDown ? lines : ['Recovering', ...lines] };
+}
+
+export const killed = (payments: number) => `Killed at ${count(payments)} payments`;

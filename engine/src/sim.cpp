@@ -6,7 +6,7 @@ namespace frost {
 namespace {
 
 constexpr AcctNo kFirstAccount = 1'000'000;
-constexpr PayId kFirstOpening = 500'000'000'001, kFirstPayment = 600'000'000'001;
+constexpr PayId kFirstOpening = 500'000'000'001;
 
 // Of every hundred accounts: 0-84 person, 85-96 shop, 97-98 wholesaler, 99 employer.
 enum Kind { kPerson, kShop, kWholesaler, kEmployer };
@@ -93,7 +93,7 @@ Payment Simulator::make() {
   }
   if (from != kExternal) balance_[from - kFirstAccount] -= amount;
   if (to != kCash) balance_[to - kFirstAccount] += amount;
-  return {kFirstPayment + i, from, to, amount, kSimStart + TimeMs(i * 1000 / 9500)};
+  return {kSimFirstPayment + i, from, to, amount, kSimStart + TimeMs(i * 1000 / 9500)};
 }
 
 Payment Simulator::next() {
@@ -110,6 +110,24 @@ Payment Simulator::next() {
   }
   ++handed_;
   return p;
+}
+
+// The same steps as next(), stopping at exactly `made` and handing nothing over. What is still
+// held back at that point will arrive later, as it would have.
+void Simulator::resume(uint64_t made) {
+  while (made_ < made) {
+    if (!held_.empty() && held_.front().releaseAt <= handed_) {
+      held_.pop_front();
+      ++handed_;
+      continue;
+    }
+    const Payment p = make();
+    if (made_ % 200 == 0) {
+      held_.push_back({handed_ + 500, p});
+    } else {
+      ++handed_;
+    }
+  }
 }
 
 void Simulator::flush(std::vector<Payment>& out) {

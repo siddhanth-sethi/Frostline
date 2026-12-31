@@ -126,6 +126,8 @@ TEST_F(ServiceTest, AddsPaymentsAndReportsWhatItDid) {
 
   const api::Stats s = stats();
   EXPECT_EQ(s.state(), "ready");
+  EXPECT_GT(s.started_ms(), 1'700'000'000'000u);
+  EXPECT_EQ(stats().started_ms(), s.started_ms());  // the same process
   EXPECT_EQ(s.payments(), 1u);
   EXPECT_EQ(s.lsn(), 1u);
   EXPECT_EQ(s.accounts(), 2u);
@@ -181,6 +183,32 @@ TEST_F(ServiceTest, RunsTheSimulatorUntilStopped) {
   EXPECT_EQ(stats().payments(), after);
   EXPECT_GT(stats().per_second(), 0u);
   EXPECT_GT(stats().commit_p99_ms(), 0.0);
+}
+
+// A second start, or a start after a restart, carries on instead of sending the same ids again.
+TEST_F(ServiceTest, TheSimulatorCarriesOnFromWhereItWas) {
+  open();
+  api::SimRequest request;
+  request.set_rate(20000);
+  request.set_accounts(200);
+  api::Empty empty;
+  auto start = [&] { return call([&](auto* c) { return stub_->SimStart(c, request, &empty); }); };
+  auto stop = [&] { return call([&](auto* c) { return stub_->SimStop(c, api::Empty{}, &empty); }); };
+  auto reach = [&](uint64_t n) {
+    const auto until = std::chrono::steady_clock::now() + std::chrono::seconds(10);
+    while (stats().payments() < n && std::chrono::steady_clock::now() < until) {
+      std::this_thread::sleep_for(std::chrono::milliseconds(20));
+    }
+    return stats().payments() >= n;
+  };
+  ASSERT_TRUE(start().ok());
+  ASSERT_TRUE(reach(20'000));
+  ASSERT_TRUE(stop().ok());
+  const uint64_t first = stats().payments();
+  ASSERT_TRUE(start().ok());
+  // New payments arrive at once, not after sending the first 20,000 all over again.
+  std::this_thread::sleep_for(std::chrono::milliseconds(300));
+  EXPECT_GT(stats().payments(), first + 1'000);
 }
 
 TEST_F(ServiceTest, WillNotCrashWithoutTheDemoFlag) {

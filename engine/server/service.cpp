@@ -27,15 +27,16 @@ const char* reasonName(AddResult r) {
 }
 }  // namespace
 
-void SimRunner::start(uint32_t rate, uint32_t accounts, uint64_t seed) {
+void SimRunner::start(uint32_t rate, uint32_t accounts, uint64_t seed, uint64_t made) {
   std::lock_guard lock(mutex_);
   if (running_) return;
   if (thread_.joinable()) thread_.join();
   running_ = true;
-  thread_ = std::thread([this, rate, accounts, seed] {
+  thread_ = std::thread([this, rate, accounts, seed, made] {
     using Clock = std::chrono::steady_clock;
     Simulator sim(accounts, seed);
     std::vector<Payment> batch = sim.openings();
+    sim.resume(made);
     double owed = 0;
     Clock::time_point next = Clock::now();
     while (running_) {
@@ -128,6 +129,7 @@ Status EngineService::GetAccount(grpc::ServerContext*, const api::AccountQuery* 
 }
 
 Status EngineService::GetStats(grpc::ServerContext*, const api::Empty*, api::Stats* reply) {
+  reply->set_started_ms(startedMs_);
   if (!ready_) {
     reply->set_state("recovering");
     return Status::OK;
@@ -154,10 +156,32 @@ Status EngineService::GetStats(grpc::ServerContext*, const api::Empty*, api::Sta
   return Status::OK;
 }
 
+// Simulated payment i has id kSimFirstPayment + i, so the furthest one saved says where to
+// carry on. A few are held back and may be missing, so each probe looks at two ids.
+uint64_t EngineService::simulatedSoFar() {
+  return ledger_.read([](Ledger& ledger) -> uint64_t {
+    Payment p{};
+    auto saved = [&](uint64_t i) {
+      return ledger.findPayment(kSimFirstPayment + i, p) || ledger.findPayment(kSimFirstPayment + i + 1, p);
+    };
+    if (!saved(0)) return 0;
+    uint64_t low = 0, high = 1;  // saved(low), and not saved(high) once the loop ends
+    while (saved(high)) {
+      low = high;
+      high *= 2;
+    }
+    while (high - low > 1) {
+      const uint64_t middle = low + (high - low) / 2;
+      (saved(middle) ? low : high) = middle;
+    }
+    return low + 2;
+  });
+}
+
 Status EngineService::SimStart(grpc::ServerContext*, const api::SimRequest* request, api::Empty*) {
   if (!ready_) return kRecovering;
   sim_.start(request->rate() ? request->rate() : 1000, request->accounts() ? request->accounts() : kSimAccounts,
-             request->seed() ? request->seed() : 42);
+             request->seed() ? request->seed() : 42, simulatedSoFar());
   return Status::OK;
 }
 

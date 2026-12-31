@@ -11,6 +11,7 @@ namespace frost {
 // The same seed gives the same payments on every machine.
 inline constexpr TimeMs kSimStart = istTime(kDay1Dec2026, 9, 0);
 inline constexpr uint32_t kSimAccounts = 20'000;
+inline constexpr PayId kSimFirstPayment = 600'000'000'001;  // payment i has this id + i
 
 class Simulator {
  public:
@@ -21,6 +22,9 @@ class Simulator {
   std::vector<Payment> openings() const { return openings_; }
   // The next payment to add. Every 200th one is held back, so it arrives out of order.
   Payment next();
+  // Runs forward without handing anything over until `made` payments have been made, so that
+  // a restarted simulator carries on rather than repeating ids that are already saved.
+  void resume(uint64_t made);
   // Appends whatever is still held back.
   void flush(std::vector<Payment>& out);
 

@@ -5,6 +5,7 @@ const PAGES = [
   ['/demo', 'Demo'],
   ['/proof', 'Proof'],
   ['/check', 'Check an account'],
+  ['/lab', 'Lab'],
 ];
 
 export function SiteHeader({ children, menu = true, wide = false }: { children?: ReactNode; menu?: boolean; wide?: boolean }) {

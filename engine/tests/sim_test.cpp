@@ -100,6 +100,21 @@ TEST(Sim, PaymentsArriveNineThousandFiveHundredASecond) {
   EXPECT_EQ(p.ts, kSimStart + 19);  // payment 189: 189 * 1000 / 9500
 }
 
+TEST(Sim, ResumingCarriesOnWithTheSamePaymentsItWouldHaveMade) {
+  Simulator whole(200, 9), resumed(200, 9);
+  std::vector<Payment> expected;
+  for (int i = 0; i < 3000; ++i) expected.push_back(whole.next());
+  resumed.resume(1000);
+  EXPECT_EQ(resumed.rolls(), 1000u);
+  const Payment first = resumed.next();
+  EXPECT_EQ(first.id, kSimFirstPayment + 1000);
+  const auto same = std::find_if(expected.begin(), expected.end(), [&](const Payment& p) { return p.id == first.id; });
+  ASSERT_NE(same, expected.end());
+  EXPECT_EQ(hashPayment(first), hashPayment(*same));
+  resumed.resume(10);  // never goes back
+  EXPECT_GT(resumed.next().id, first.id);
+}
+
 TEST(Sim, RoundsTheAccountCountToWholeHundreds) {
   EXPECT_EQ(Simulator(250, 1).openings().size(), 200u);
   EXPECT_EQ(Simulator(7, 1).openings().size(), 100u);

@@ -80,6 +80,9 @@ message Stats {
   uint64 last_trace_micros = 8;
   Recovery recovery = 9;
   repeated ShardStats shards = 10;
+  // When this engine process started. A new value means it has restarted, even if nobody
+  // saw it down.
+  uint64 started_ms = 11;
 }
 
 message SimRequest {
