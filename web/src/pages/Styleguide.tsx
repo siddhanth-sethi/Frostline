@@ -1,4 +1,11 @@
 // Development only: the tokens, type and components in one place.
+import { Amount } from '../ui/Amount.tsx';
+import { Button } from '../ui/Button.tsx';
+import { FileDrop, Select, TextInput } from '../ui/fields.tsx';
+import { LedgerTable } from '../ui/LedgerTable.tsx';
+import { MarkBar } from '../ui/MarkBar.tsx';
+import { Notice } from '../ui/Notice.tsx';
+import { StepBar } from '../ui/StepBar.tsx';
 const COLOURS = ['paper', 'ink', 'mark', 'mark-wash', 'rule', 'quiet'];
 
 export default function Styleguide() {
@@ -23,6 +30,33 @@ export default function Styleguide() {
       <p className="big-amount amount">₹1,73,000</p>
       <p className="amount">1111111</p>
       <p className="amount">8888888</p>
+      <h2>Components</h2>
+      <div className="row">
+        <Button>Primary</Button>
+        <Button variant="secondary">Secondary</Button>
+        <Button disabled>Disabled</Button>
+      </div>
+      <div className="row">
+        <Select label="Rule">
+          <option>victims_first</option>
+        </Select>
+        <TextInput label="With an error" error="This is what an error looks like" />
+        <FileDrop label="Statement" accept=".csv" onFile={() => {}} />
+      </div>
+      <Notice>A notice: icon, text, black left border.</Notice>
+      <p>
+        <Amount paise={1910000} stolen /> stolen of <Amount paise={1910000} />
+      </p>
+      <MarkBar stolen={900} balance={8900} label="₹9 of ₹89 is stolen" />
+      <LedgerTable
+        caption="Sample"
+        columns={[{ head: 'Account' }, { head: 'Hold', numeric: true }]}
+        rows={[
+          { key: 1, stolen: true, cells: ['Mule 1', <Amount key="a" paise={1910000} stolen />] },
+          { key: 2, cells: ['Wholesaler', 'Nothing to hold'] },
+        ]}
+      />
+      <StepBar step={4} total={8} title="Cash out" caption="Mule 2 withdraws ₹20,000." onBack={() => {}} onNext={() => {}} />
     </main>
   );
 }
