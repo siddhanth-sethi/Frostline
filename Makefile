@@ -27,7 +27,7 @@ clean:
 web-dev:
 	npm run dev -w web
 
-test-web:
+test-web: parity
 	npm run test -w web
 	npm run build -w web
 
@@ -66,3 +66,13 @@ mutate-engine: engine-image
 
 coverage: engine-image
 	$(IN) scripts/engine-test.sh coverage
+
+.PHONY: wasm
+
+wasm:
+	scripts/build-wasm.sh
+
+.PHONY: parity
+
+parity: engine-image
+	$(IN) scripts/parity.sh

@@ -36,6 +36,9 @@ class Ledger : public LedgerReader {
   Paise inflowStart(AcctNo acct, Key k) override;
   Paise balanceAt(AcctNo acct, TimeMs asOf) override;
 
+  // Total received and paid out up to a time.
+  std::pair<Paise, Paise> totalsAt(AcctNo acct, TimeMs asOf);
+
   uint64_t paymentCount() const { return count_; }  // payments whose sender is owned
   uint64_t accountCount() const { return accountsOwned_; }  // owned accounts, sinks left out
   uint64_t stateHash() const { return stateHash_; }

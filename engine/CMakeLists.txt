@@ -50,6 +50,11 @@ add_executable(engine_tests ${TEST_SOURCES})
 target_link_libraries(engine_tests PRIVATE frost_core GTest::gtest_main)
 gtest_discover_tests(engine_tests DISCOVERY_TIMEOUT 120)
 
+# Not a test of its own: it writes the cases the browser build is checked against.
+add_executable(parity_writer parity/parity_writer.cpp tests/slow_checker.cpp)
+target_include_directories(parity_writer PRIVATE tests)
+target_link_libraries(parity_writer PRIVATE frost_core GTest::gtest_main)
+
 if(FROST_FUZZ)
   add_executable(trace_fuzz fuzz/trace_fuzz.cpp tests/slow_checker.cpp)
   target_include_directories(trace_fuzz PRIVATE tests)

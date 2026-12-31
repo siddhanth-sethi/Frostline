@@ -93,3 +93,10 @@ TEST(Reader, WorksThroughTheInterfaceTheTracerUses) {
   EXPECT_EQ(p.to, C);
   EXPECT_EQ(reader.balanceAt(A, kForever), 0);
 }
+
+TEST(Reader, GivesTotalsInAndOutUpToATime) {
+  Books b;
+  EXPECT_EQ(b.ledger.totalsAt(A, kForever), (std::pair<Paise, Paise>{1500, 1500}));
+  EXPECT_EQ(b.ledger.totalsAt(A, 30), (std::pair<Paise, Paise>{1500, 300}));
+  EXPECT_EQ(b.ledger.totalsAt(999, 30), (std::pair<Paise, Paise>{0, 0}));
+}

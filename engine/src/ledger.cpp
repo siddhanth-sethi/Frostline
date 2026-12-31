@@ -112,11 +112,16 @@ Paise Ledger::inflowStart(AcctNo acct, Key k) {
   return a ? sumBefore(a->in, lowerBound(a->in, k)) : 0;
 }
 
-Paise Ledger::balanceAt(AcctNo acct, TimeMs asOf) {
+std::pair<Paise, Paise> Ledger::totalsAt(AcctNo acct, TimeMs asOf) {
   const Account* a = accounts_.find(acct);
-  if (!a) return 0;
+  if (!a) return {0, 0};
   const Key upTo{asOf, std::numeric_limits<PayId>::max()};
-  return sumBefore(a->in, upperBound(a->in, upTo)) - sumBefore(a->out, upperBound(a->out, upTo));
+  return {sumBefore(a->in, upperBound(a->in, upTo)), sumBefore(a->out, upperBound(a->out, upTo))};
+}
+
+Paise Ledger::balanceAt(AcctNo acct, TimeMs asOf) {
+  const auto [in, out] = totalsAt(acct, asOf);
+  return in - out;
 }
 
 void Ledger::insert(Side& s, PayIdx pay) {
