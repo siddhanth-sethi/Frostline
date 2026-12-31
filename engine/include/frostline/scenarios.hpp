@@ -22,6 +22,9 @@ struct Scenario {
 // Names: "asha", "ring", "official-1", "official-2". An unknown name gives an empty scenario.
 Scenario scenario(std::string_view name);
 
+// The payments of a story up to and including a step. Step 0 means all of them.
+std::vector<Payment> scenarioPayments(std::string_view name, int step);
+
 // Milliseconds since 1970 for a time of day in India on a date given as days since 1970.
 constexpr TimeMs istTime(int64_t day, int hour, int minute) {
   return day * 86'400'000 + (hour * 60 + minute - 330) * 60'000;

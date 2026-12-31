@@ -1,5 +1,7 @@
 #include "frostline/scenarios.hpp"
 
+#include <map>
+
 namespace frost {
 namespace {
 
@@ -67,13 +69,89 @@ Scenario asha() {
   return s;
 }
 
+// The bigger ring. Victim, then layers of 3, 12, 6 and 4 mules, 8 shops and 2 wholesalers.
+// Base time 2026-12-01 09:10 IST, ids from 710000000001.
+class Ring {
+ public:
+  Scenario build() {
+    open(kVictim, 600'000);
+    for (int i = 0; i < 25; ++i) open(mule(i), 1'000 + int64_t(rng_.below(4'001)));
+    for (int i = 0; i < 8; ++i) open(shop(i), 20'000 + int64_t(rng_.below(60'001)));
+    for (int i = 0; i < 2; ++i) open(wholesaler(i), 500'000);
+
+    for (int j = 0; j < 3; ++j) s_.reports.push_back(pay(1, kVictim, l1(j), rs(160'000)));
+    for (int j = 0; j < 3; ++j) {
+      for (int k = 0; k < 4; ++k) pay(2, l1(j), l2(4 * j + k), rs(38'400));
+    }
+    for (int i = 0; i < 12; ++i) {
+      pay(3, l2(i), l3(i % 6), rs(15'000));
+      pay(3, l2(i), kCash, rs(6'000));
+      pay(3, l2(i), shop(i % 8), rs(1'200 + 100 * i));
+    }
+    for (int i = 0; i < 6; ++i) {
+      pay(4, l3(i), l4(i % 4), rs(18'000));
+      pay(4, l3(i), kCash, rs(7'000));
+      pay(4, l3(i), shop((i + 3) % 8), rs(1'500));
+    }
+    for (int i = 0; i < 8; ++i) {
+      const Paise part = balance_[shop(i)] * 30 / 100;
+      pay(5, shop(i), wholesaler(i % 2), part / 100 * 100);  // whole rupees, rounded down
+    }
+    for (int i = 0; i < 4; ++i) pay(6, l4(i), kCash, rs(12'000));
+    s_.complaintOrder = s_.reports;
+    s_.watch = shop(0);
+    return s_;
+  }
+
+ private:
+  static constexpr AcctNo kVictim = 910'000;
+  static AcctNo mule(int i) { return kVictim + 1 + AcctNo(i); }  // all four layers in a row
+  static AcctNo l1(int i) { return mule(i); }
+  static AcctNo l2(int i) { return mule(3 + i); }
+  static AcctNo l3(int i) { return mule(15 + i); }
+  static AcctNo l4(int i) { return mule(21 + i); }
+  static AcctNo shop(int i) { return kVictim + 26 + AcctNo(i); }
+  static AcctNo wholesaler(int i) { return kVictim + 34 + AcctNo(i); }
+
+  void open(AcctNo who, int64_t rupees) {
+    balance_[who] = rs(rupees);
+    s_.payments.push_back({{709'000'000'001 + (who - kVictim), kExternal, who, rs(rupees),
+                            istTime(kDay1Dec2026, 8, 0)}, 1});
+  }
+
+  // Each payment is 20 to 90 seconds after the one before it.
+  PayId pay(int step, AcctNo from, AcctNo to, Paise amount) {
+    if (next_ != kFirstId) clock_ += (20 + TimeMs(rng_.below(71))) * 1000;
+    balance_[from] -= amount;
+    if (to != kCash) balance_[to] += amount;
+    s_.payments.push_back({{next_, from, to, amount, clock_}, step});
+    return next_++;
+  }
+
+  static constexpr PayId kFirstId = 710'000'000'001;
+  Scenario s_;
+  Rng rng_{42};
+  std::map<AcctNo, Paise> balance_;
+  TimeMs clock_ = istTime(kDay1Dec2026, 9, 10);
+  PayId next_ = kFirstId;
+};
+
 }  // namespace
 
 Scenario scenario(std::string_view name) {
   if (name == "asha") return asha();
+  if (name == "ring") return Ring().build();
   if (name == "official-1") return official1();
   if (name == "official-2") return official2();
   return {};
+}
+
+std::vector<Payment> scenarioPayments(std::string_view name, int step) {
+  std::vector<Payment> out;
+  for (const ScenarioPayment& p : scenario(name).payments) {
+    if (step == 0 || p.step <= step) out.push_back(p.pay);
+  }
+  return out;
 }
 
 }  // namespace frost

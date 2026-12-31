@@ -1,5 +1,5 @@
 // frostline-cli <scenario> [--json <rule>]
-// Runs a story (asha, official-1, official-2) and prints what each rule says.
+// Runs a story (asha, ring, official-1, official-2) and prints what each rule says.
 #include <cstdio>
 #include <map>
 #include <string>
@@ -49,13 +49,28 @@ void row(const std::string& head, const std::vector<std::string>& cells) {
   std::printf(" |\n");
 }
 
+// The ring is too wide for a table of accounts, so its totals are printed instead.
+void printRing(Ledger& ledger, const Scenario& s) {
+  row("Ring", {"accounts", "followed", "withdrawn", "held"});
+  for (Rule rule : {Rule::VictimsFirst, Rule::OldestFirst, Rule::Proportional}) {
+    const TraceResult r = trace(ledger, {rule, s.reports});
+    Paise followed = 0, withdrawn = 0, held = 0;
+    for (size_t v = 0; v < r.followed.size(); ++v) {
+      followed += r.followed[v];
+      withdrawn += r.withdrawn[v];
+    }
+    for (const TracedAccount& a : r.accounts) held += a.stolen;
+    row(ruleName(rule), {std::to_string(r.accounts.size()), rupees(followed), rupees(withdrawn), rupees(held)});
+  }
+}
+
 }  // namespace
 
 int main(int argc, char** argv) {
   const std::string name = argc > 1 ? argv[1] : "";
   const Scenario s = scenario(name);
   if (s.payments.empty()) {
-    std::fprintf(stderr, "usage: frostline-cli asha|official-1|official-2 [--json <rule>]\n");
+    std::fprintf(stderr, "usage: frostline-cli asha|ring|official-1|official-2 [--json <rule>]\n");
     return 2;
   }
   Ledger ledger;
@@ -71,6 +86,10 @@ int main(int argc, char** argv) {
     return 0;
   }
 
+  if (name == "ring") {
+    printRing(ledger, s);
+    return 0;
+  }
   const bool story = name == "asha";
   std::vector<Column> columns;
   std::vector<std::string> titles;
