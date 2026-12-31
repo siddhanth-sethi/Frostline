@@ -1,0 +1,27 @@
+name: nightly
+
+on:
+  schedule:
+    - cron: '43 19 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  random-ledgers:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+      - run: make engine-image
+      - run: scripts/in-docker.sh scripts/engine-test.sh gcc
+      - name: 200,000 random ledgers
+        run: scripts/in-docker.sh bash -c 'FROST_RUNS=200000 /build/gcc/engine_tests --gtest_filter=Random.*'
+
+  fuzz:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+      - run: make fuzz FUZZ_SECONDS=600

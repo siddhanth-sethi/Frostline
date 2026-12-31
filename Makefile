@@ -37,7 +37,32 @@ test-web:
 
 # Everything CI runs. One after another, so the output stays readable.
 check:
+	$(MAKE) security
 	$(MAKE) test-engine
 	$(MAKE) test-asan
+	$(MAKE) coverage
+	$(MAKE) fuzz
+	$(MAKE) mutate-engine
 	$(MAKE) test-web
 	scripts/mark-checked.sh
+
+.PHONY: security
+security:
+	scripts/security.sh
+
+.PHONY: fuzz
+
+FUZZ_SECONDS ?= 30
+
+fuzz: engine-image
+	$(IN) scripts/fuzz.sh $(FUZZ_SECONDS)
+
+.PHONY: mutate-engine mutate
+
+mutate-engine: engine-image
+	$(IN) scripts/mutate-engine.py
+
+.PHONY: coverage
+
+coverage: engine-image
+	$(IN) scripts/engine-test.sh coverage

@@ -13,17 +13,32 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # the secret scan reads the whole history
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      - run: make security
 
   engine:
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
-        kind: [gcc, clang, asan]
+        kind: [gcc, clang, asan, coverage]
     steps:
       - uses: actions/checkout@v7
       - run: make engine-image
       - run: scripts/in-docker.sh scripts/engine-test.sh ${{ matrix.kind }}
+
+  fuzz-and-mutate:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - run: make fuzz
+      - run: make mutate-engine
 
   web:
     runs-on: ubuntu-24.04
