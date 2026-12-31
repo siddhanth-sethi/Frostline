@@ -38,6 +38,7 @@ test-web: parity
 
 # Everything CI runs. One after another, so the output stays readable.
 check:
+	$(MAKE) check-readme
 	$(MAKE) security
 	$(MAKE) test-engine
 	$(MAKE) test-asan
@@ -153,3 +154,14 @@ cluster-test: engine-image
 bench: engine-image
 	$(IN) scripts/bench.sh
 	node scripts/bench-report.mjs
+	node scripts/check-readme.mjs --write
+
+.PHONY: check-readme gif
+
+check-readme:
+	node scripts/check-readme.mjs --external
+
+# Records the demo as docs/demo.gif.
+gif:
+	npm run build -w web
+	node e2e/make-gif.mjs
