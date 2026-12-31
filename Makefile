@@ -30,3 +30,5 @@ web-dev:
 test-web:
 	npm run test -w web
 	npm run build -w web
+
+

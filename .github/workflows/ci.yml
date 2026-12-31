@@ -9,6 +9,11 @@ permissions:
   contents: read
 
 jobs:
+  repo:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+
   engine:
     runs-on: ubuntu-24.04
     strategy:
