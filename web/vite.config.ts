@@ -38,6 +38,8 @@ export default defineConfig(({ command, isPreview }) => ({
   // Asking for a file that isn't there would log an error, so the page is told at build time.
   define: { __HAS_BENCHMARKS__: JSON.stringify(existsSync(resolve(import.meta.dirname, 'public/benchmarks.json'))) },
   worker: { format: 'es' },
+  // The sample statement lives with the other fixtures, one level up.
+  server: { fs: { allow: ['..'] } },
   test: {
     environment: 'jsdom',
     include: ['test/**/*.test.{ts,tsx}'],
@@ -53,6 +55,7 @@ export default defineConfig(({ command, isPreview }) => ({
       thresholds: {
         'src/lib/**': { lines: 95 },
         'src/trail/layout.ts': { lines: 95 },
+        'src/checker/parse/**': { lines: 95 },
         'src/**': { lines: 85 },
       },
     },

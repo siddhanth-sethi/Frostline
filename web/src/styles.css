@@ -391,6 +391,10 @@
   }
 }
 
+.print-only {
+  display: none;
+}
+
 @media print {
   @page {
     size: A4;
@@ -401,5 +405,22 @@
   }
   .print-only {
     display: block !important;
+  }
+  /* Every row on paper, not only the ones that fit the scrolling box. */
+  .table-wrap {
+    max-height: none;
+    overflow: visible;
+  }
+  .ledger thead th {
+    position: static;
+  }
+  .page {
+    padding: 0;
+    max-width: none;
+  }
+  .letter {
+    break-before: page;
+    white-space: pre-wrap;
+    font: inherit;
   }
 }
