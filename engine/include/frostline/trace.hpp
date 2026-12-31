@@ -1,0 +1,21 @@
+#pragma once
+#include <limits>
+#include <span>
+#include <string>
+#include <vector>
+
+#include "frostline/reader.hpp"
+
+namespace frost {
+
+inline constexpr size_t kMaxReports = 64;
+inline constexpr TimeMs kNoAsOf = std::numeric_limits<TimeMs>::max();
+
+// Shares `take` out in proportion to `parts`, using largest remainder so the shares add up
+// exactly. Equal remainders: lower index first. Needs 0 <= take <= sum(parts).
+std::vector<Paise> splitProportional(std::span<const Paise> parts, Paise take);
+
+// What banks do first today: in complaint order, hold min(disputed, balance not yet held).
+std::vector<Paise> firstHolds(Paise balance, std::span<const Paise> disputed);
+
+}  // namespace frost
