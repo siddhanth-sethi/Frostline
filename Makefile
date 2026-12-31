@@ -41,9 +41,11 @@ check:
 	$(MAKE) security
 	$(MAKE) test-engine
 	$(MAKE) test-asan
+	$(MAKE) test-tsan
 	$(MAKE) coverage
 	$(MAKE) fuzz
 	$(MAKE) mutate-engine
+	$(MAKE) crash-test
 	$(MAKE) test-web
 	$(MAKE) e2e
 	$(MAKE) lighthouse
@@ -106,3 +108,10 @@ visual-update:
 # make smoke URL=https://...
 smoke:
 	scripts/smoke.sh $(URL)
+
+.PHONY: crash-test
+
+ROUNDS ?= 20
+
+crash-test: engine-image
+	$(IN) scripts/crash-test.sh $(ROUNDS)

@@ -27,9 +27,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        kind: [gcc, clang, asan, coverage]
+        kind: [gcc, clang, asan, tsan, coverage]
     steps:
       - uses: actions/checkout@v7
+      # The sanitizers need the older, less random memory layout.
+      - run: sudo sysctl vm.mmap_rnd_bits=28
       - run: make engine-image
       - run: scripts/in-docker.sh scripts/engine-test.sh ${{ matrix.kind }}
 
@@ -39,6 +41,12 @@ jobs:
       - uses: actions/checkout@v7
       - run: make fuzz
       - run: make mutate-engine
+
+  crash:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - run: make crash-test
 
   web:
     runs-on: ubuntu-24.04
