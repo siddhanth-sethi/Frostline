@@ -46,3 +46,15 @@ jobs:
       - uses: actions/checkout@v7
       # 200 kills, on a fresh log every 20 so that it stays a sensible size.
       - run: for i in $(seq 1 10); do make crash-test; done
+
+  web-mutation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      - run: make mutate-web

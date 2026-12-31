@@ -67,7 +67,13 @@ FUZZ_SECONDS ?= 30
 fuzz: engine-image
 	$(IN) scripts/fuzz.sh $(FUZZ_SECONDS)
 
-.PHONY: mutate-engine mutate
+.PHONY: mutate-engine mutate-web mutate
+
+# The engine's deliberate mistakes, then Stryker on the parser and web/src/lib.
+mutate: mutate-engine mutate-web
+
+mutate-web:
+	npm run mutate -w web
 
 mutate-engine: engine-image
 	$(IN) scripts/mutate-engine.py

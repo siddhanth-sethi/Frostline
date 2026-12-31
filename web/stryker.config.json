@@ -1,0 +1,9 @@
+{
+  "testRunner": "vitest",
+  "vitest": { "configFile": "vitest.stryker.config.ts" },
+  "mutate": ["src/checker/parse/**/*.ts", "src/lib/**/*.ts"],
+  "inPlace": true,
+  "reporters": ["clear-text", "progress"],
+  "clearTextReporter": { "logTests": false },
+  "thresholds": { "high": 90, "low": 80, "break": 75 }
+}
