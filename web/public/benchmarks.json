@@ -1,0 +1,48 @@
+{
+  "date": "2026-12-31",
+  "commit": "aa95823",
+  "machine": {
+    "cpu": "Apple M4",
+    "cores": 10,
+    "memory": "16.0 GB memory (8 cores and 6.3 GB given to Docker)",
+    "disk": "internal SSD, logs on the Docker virtual disk",
+    "os": "macOS 15.5, Linux containers in Docker Desktop"
+  },
+  "results": [
+    {
+      "name": "Durable ingest, one engine",
+      "value": "285,656 payments/s",
+      "target": "≥ 50,000/s",
+      "met": true
+    },
+    {
+      "name": "Durable ingest, four shards on one machine",
+      "value": "237,848 payments/s",
+      "target": "record only"
+    },
+    {
+      "name": "Recovery of 10 million payments",
+      "value": "5.0 s",
+      "target": "≤ 15 s",
+      "met": true
+    },
+    {
+      "name": "Trace, victims_first, p50 / p95 / p99",
+      "value": "5.33 / 56.77 / 128.55 ms",
+      "target": "p99 ≤ 5 ms",
+      "met": false
+    },
+    {
+      "name": "Trace, oldest_first, p50 / p95 / p99",
+      "value": "0.02 / 0.20 / 0.86 ms"
+    },
+    {
+      "name": "Trace, proportional, p50 / p95 / p99",
+      "value": "10.39 / 305.58 / 898.20 ms"
+    },
+    {
+      "name": "Ledger memory",
+      "value": "98 bytes a payment"
+    }
+  ]
+}
