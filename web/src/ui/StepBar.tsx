@@ -7,9 +7,10 @@ export interface StepBarProps {
   caption: string;
   onBack: () => void;
   onNext: () => void;
+  nextLabel?: string;
 }
 
-export function StepBar({ step, total, title, caption, onBack, onNext }: StepBarProps) {
+export function StepBar({ step, total, title, caption, onBack, onNext, nextLabel = 'Next step' }: StepBarProps) {
   return (
     <div className="stepbar">
       <div>
@@ -24,7 +25,7 @@ export function StepBar({ step, total, title, caption, onBack, onNext }: StepBar
           Back
         </Button>
         <Button onClick={onNext} disabled={step >= total}>
-          Next step
+          {nextLabel}
         </Button>
       </div>
     </div>

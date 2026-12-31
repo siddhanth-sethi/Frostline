@@ -1,0 +1,160 @@
+import { useCallback, useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router';
+import { Panel } from '../demo/Panel.tsx';
+import { LAST_STEP, MAX_MINUTES, questionFor, STEPS } from '../demo/script.ts';
+import { useShortcuts } from '../demo/shortcuts.ts';
+import { useDemoEngine } from '../demo/useDemoEngine.ts';
+import type { RuleName, Stats } from '../engine/types.ts';
+import type { BackendFactory } from '../engine/useBackend.ts';
+import { useMediaQuery } from '../lib/useMediaQuery.ts';
+import { AccountTable } from '../trail/AccountTable.tsx';
+import { Trail, TrailList } from '../trail/Trail.tsx';
+import { Button } from '../ui/Button.tsx';
+import { Notice } from '../ui/Notice.tsx';
+import { SiteHeader } from '../ui/SiteHeader.tsx';
+import { StepBar } from '../ui/StepBar.tsx';
+
+const clamp = (n: number) => (Number.isInteger(n) && n >= 1 && n <= LAST_STEP ? n : 1);
+const defaultMinutes = (step: number) => (step === 7 ? 13 : MAX_MINUTES);
+const count = (n: number) => n.toLocaleString('en-IN');
+
+function Counters({ stats }: { stats: Stats | null }) {
+  return (
+    <p className="small row amount">
+      <span>Simulated UPI traffic</span>
+      <span data-testid="payments">{stats ? `${count(stats.payments)} payments` : 'starting…'}</span>
+      <span>
+        {stats?.state === 'full' ? 'paused at 1,000,000' : stats?.state === 'running' ? `${count(stats.perSecond)}/s` : ''}
+      </span>
+    </p>
+  );
+}
+
+export function Demo({ createBackend }: { createBackend?: BackendFactory }) {
+  const [params, setParams] = useSearchParams();
+  const step = clamp(Number(params.get('step') ?? 1));
+  const [rule, setRule] = useState<RuleName>('victims_first');
+  const [minutes, setMinutes] = useState(() => defaultMinutes(step));
+  const [presenter, setPresenter] = useState(false);
+  const [notes, setNotes] = useState(false);
+  const [asTable, setAsTable] = useState(false);
+  const narrow = useMediaQuery('(max-width: 759px)');
+
+  const question = questionFor(step, rule, minutes);
+  const { stats, story, result, fresh, failed, retry } = useDemoEngine(createBackend, question);
+
+  const goTo = useCallback(
+    (next: number) => {
+      const to = clamp(next);
+      if (to === step) return;
+      setMinutes(defaultMinutes(to));
+      setParams(to === 1 ? {} : { step: String(to) });
+    },
+    [step, setParams],
+  );
+  // The browser's own back and forward buttons change the step too.
+  useEffect(() => setMinutes(defaultMinutes(step)), [step]);
+
+  useEffect(() => {
+    document.documentElement.style.fontSize = presenter ? '125%' : '';
+    return () => {
+      document.documentElement.style.fontSize = '';
+    };
+  }, [presenter]);
+
+  const restart = () => {
+    setRule('victims_first');
+    setNotes(false);
+    goTo(1);
+  };
+  useShortcuts({
+    next: () => goTo(step + 1),
+    back: () => goTo(step - 1),
+    rule: setRule,
+    restart,
+    presenter: () => setPresenter((on) => !on),
+    notes: () => setNotes((on) => !on),
+  });
+
+  const marked = step >= 5;
+  const current = fresh ? result : null;
+  const at = STEPS[step - 1];
+  const caption = story ? at.caption({ story, current }) : '…';
+
+  return (
+    <>
+      <SiteHeader menu={!presenter}>
+        <Counters stats={stats} />
+      </SiteHeader>
+      <main className="page stack" style={{ maxWidth: 1440 }}>
+        <h1 className="sr-note">Guided demo</h1>
+        {failed && (
+          <Notice role="alert">
+            The engine could not load. <Button onClick={retry}>Try again</Button>
+          </Notice>
+        )}
+        <div className="demo-grid">
+          <section aria-label="Money trail" className="stack" data-step={step}>
+            <div className="row no-print">
+              <Button variant="secondary" aria-pressed={asTable} onClick={() => setAsTable((on) => !on)}>
+                View as table
+              </Button>
+              <Button variant="secondary" aria-pressed={notes} onClick={() => setNotes((on) => !on)}>
+                Notes
+              </Button>
+              {step > 1 && (
+                <Button variant="secondary" onClick={restart}>
+                  Restart
+                </Button>
+              )}
+            </div>
+            {step === 1 && (
+              <div className="stack">
+                <p className="display amount">{stats ? count(stats.payments) : '…'}</p>
+                <p className="quiet">payments so far, between made-up people, shops, wholesalers and employers.</p>
+              </div>
+            )}
+            {result &&
+              (asTable ? (
+                <AccountTable result={result} marked={marked} />
+              ) : narrow ? (
+                <TrailList result={result} marked={marked} />
+              ) : (
+                <Trail key={step >= LAST_STEP ? 'ring' : 'asha'} result={result} marked={marked} animate={step === 5 || step === LAST_STEP} />
+              ))}
+            {step >= 5 && step <= 7 && (
+              <div className="field">
+                <label htmlFor="minutes">
+                  Reported after <span className="amount">{minutes}</span> min
+                </label>
+                <input
+                  id="minutes"
+                  type="range"
+                  min={0}
+                  max={MAX_MINUTES}
+                  step={1}
+                  value={minutes}
+                  onChange={(e) => setMinutes(Number(e.target.value))}
+                />
+              </div>
+            )}
+          </section>
+          <Panel result={result} marked={marked} highlight={step === 6} rule={rule} onRule={setRule} />
+        </div>
+        {notes && <Notice>{at.note}</Notice>}
+        <StepBar
+          step={step}
+          total={LAST_STEP}
+          title={at.title}
+          caption={caption}
+          nextLabel={step === 4 ? 'Report the fraud' : undefined}
+          onBack={() => goTo(step - 1)}
+          onNext={() => goTo(step + 1)}
+        />
+        <p className="small quiet no-print">
+          Keys: right arrow or space for next, left for back, 1 to 3 for the rule, R restart, P presenter view, N notes.
+        </p>
+      </main>
+    </>
+  );
+}

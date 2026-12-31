@@ -1,5 +1,6 @@
 import { lazy, Suspense } from 'react';
 import { BrowserRouter, Route, Routes } from 'react-router';
+import { Demo } from './pages/Demo.tsx';
 import { Home } from './pages/Home.tsx';
 import { Proof } from './pages/Proof.tsx';
 
@@ -10,6 +11,7 @@ export function App() {
     <BrowserRouter basename={import.meta.env.BASE_URL}>
       <Routes>
         <Route path="/" element={<Home />} />
+        <Route path="/demo" element={<Demo />} />
         <Route path="/proof" element={<Proof />} />
         {Styleguide && (
           <Route
