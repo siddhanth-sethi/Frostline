@@ -22,7 +22,7 @@ class PaymentStore {
   static constexpr uint32_t kChunk = 65536;
 
   PayIdx push(const Stored& p) {
-    if (size_ % kChunk == 0) chunks_.push_back(std::make_unique<Stored[]>(kChunk));
+    if (size_ % kChunk == 0) chunks_.push_back(std::make_unique_for_overwrite<Stored[]>(kChunk));
     chunks_[size_ / kChunk][size_ % kChunk] = p;
     return size_++;
   }
