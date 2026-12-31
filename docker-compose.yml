@@ -1,0 +1,20 @@
+# The server edition, on this machine only: http://localhost:8787
+services:
+  engine:
+    build: { context: ., dockerfile: docker/engine.Dockerfile, target: server }
+    image: frostline-engine
+    command: [frostline-engine, --data, /data, --demo]
+    restart: always
+    volumes: [engine-data:/data]
+
+  api:
+    build: { context: ., dockerfile: docker/api.Dockerfile }
+    image: frostline-api
+    environment:
+      ENGINE_ADDR: ${ENGINE_ADDR:-engine:50051}
+      DEMO_MODE: '1'
+    ports: ['127.0.0.1:${FROST_PORT:-8787}:8787']
+    depends_on: [engine]
+
+volumes:
+  engine-data:

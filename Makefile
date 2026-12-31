@@ -48,6 +48,7 @@ check:
 	$(MAKE) crash-test
 	$(MAKE) test-web
 	$(MAKE) test-api
+	$(MAKE) server-smoke
 	$(MAKE) e2e
 	$(MAKE) lighthouse
 	$(MAKE) visual
@@ -122,3 +123,15 @@ crash-test: engine-image
 test-api:
 	npm run typecheck -w api
 	npm run coverage -w api
+
+.PHONY: up down server-smoke
+
+up:
+	docker compose up -d --build
+	@echo "http://localhost:8787  (lab: http://localhost:8787/lab)"
+
+down:
+	docker compose --profile cluster down
+
+server-smoke:
+	scripts/server-smoke.sh

@@ -7,3 +7,15 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
       libgtest-dev libbenchmark-dev \
     && rm -rf /var/lib/apt/lists/*
 WORKDIR /src
+
+# build: an optimised engine and its tools.
+FROM dev AS build
+COPY engine /src/engine
+RUN cmake -S engine -B /build -G Ninja -DCMAKE_BUILD_TYPE=Release \
+    && cmake --build /build --target frostline-engine loadgen frostline-cli
+
+# server: the programs, on the same base so their libraries are there.
+FROM dev AS server
+COPY --from=build /build/frostline-engine /build/loadgen /build/frostline-cli /usr/local/bin/
+EXPOSE 50051
+CMD ["frostline-engine", "--data", "/data", "--demo"]
