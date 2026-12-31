@@ -58,6 +58,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: make test-web
+      - run: make test-api
 
   browser:
     runs-on: ubuntu-24.04

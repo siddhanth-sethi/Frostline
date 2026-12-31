@@ -98,13 +98,19 @@ Status EngineService::Trace(grpc::ServerContext*, const api::TraceQuery* request
   if (request->has_as_of()) query.asOf = request->as_of();
 
   const auto started = std::chrono::steady_clock::now();
+  size_t unknown = 0;  // the first report that names no payment
   const TraceResult result = ledger_.read([&](Ledger& ledger) { return trace(ledger, query); });
   const auto micros = uint64_t(
       std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - started).count());
-  if (!result.error.empty()) {
-    const StatusCode code = result.error == "unknown_payment" ? StatusCode::NOT_FOUND : StatusCode::INVALID_ARGUMENT;
-    return {code, result.error};
+  if (result.error == "unknown_payment") {
+    ledger_.read([&](Ledger& ledger) {
+      Payment p{};
+      while (unknown < query.reports.size() && ledger.findPayment(query.reports[unknown], p)) ++unknown;
+      return 0;
+    });
+    return {StatusCode::NOT_FOUND, "unknown_payment:reports[" + std::to_string(unknown) + "]"};
   }
+  if (!result.error.empty()) return {StatusCode::INVALID_ARGUMENT, result.error};
   lastTraceMicros_ = micros;
   reply->set_json(toJson(query, result));
   reply->set_micros(micros);

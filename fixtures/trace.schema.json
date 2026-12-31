@@ -1,0 +1,72 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "A trace answer (ENGINE E7). Amounts are whole paise. The API adds `micros`.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["rule", "asOf", "reports", "accounts", "payments", "totals", "events", "truncated"],
+  "properties": {
+    "rule": { "enum": ["victims_first", "oldest_first", "proportional"] },
+    "asOf": { "type": ["integer", "null"] },
+    "reports": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["paymentId", "followed", "held", "withdrawn"],
+        "properties": {
+          "paymentId": { "type": "integer" },
+          "followed": { "type": "integer", "minimum": 0 },
+          "held": { "type": "integer", "minimum": 0 },
+          "withdrawn": { "type": "integer", "minimum": 0 }
+        }
+      }
+    },
+    "accounts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["no", "layer", "balance", "received", "stolen", "byReport"],
+        "properties": {
+          "no": { "type": "integer" },
+          "layer": { "type": "integer", "minimum": 1 },
+          "balance": { "type": "integer" },
+          "received": { "type": "integer", "minimum": 0 },
+          "stolen": { "type": "integer", "minimum": 0 },
+          "byReport": { "type": "array", "items": { "type": "integer", "minimum": 0 } }
+        }
+      }
+    },
+    "payments": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "from", "to", "amount", "ts", "stolen", "byReport"],
+        "properties": {
+          "id": { "type": "integer" },
+          "from": { "type": "integer" },
+          "to": { "type": "integer" },
+          "amount": { "type": "integer", "minimum": 1 },
+          "ts": { "type": "integer" },
+          "stolen": { "type": "integer", "minimum": 0 },
+          "byReport": { "type": "array", "items": { "type": "integer", "minimum": 0 } }
+        }
+      }
+    },
+    "totals": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["followed", "held", "withdrawn", "balances"],
+      "properties": {
+        "followed": { "type": "integer" },
+        "held": { "type": "integer" },
+        "withdrawn": { "type": "integer" },
+        "balances": { "type": "integer" }
+      }
+    },
+    "events": { "type": "integer", "minimum": 0 },
+    "truncated": { "type": "boolean" },
+    "micros": { "type": "integer", "minimum": 0 }
+  }
+}

@@ -47,6 +47,7 @@ check:
 	$(MAKE) mutate-engine
 	$(MAKE) crash-test
 	$(MAKE) test-web
+	$(MAKE) test-api
 	$(MAKE) e2e
 	$(MAKE) lighthouse
 	$(MAKE) visual
@@ -115,3 +116,9 @@ ROUNDS ?= 20
 
 crash-test: engine-image
 	$(IN) scripts/crash-test.sh $(ROUNDS)
+
+.PHONY: test-api
+
+test-api:
+	npm run typecheck -w api
+	npm run coverage -w api

@@ -157,6 +157,7 @@ TEST_F(ServiceTest, TracesAStoryAndAnswersBadRequestsWithACode) {
 
   query.add_reports(1);
   EXPECT_EQ(trace(query, reply).error_code(), StatusCode::NOT_FOUND);
+  EXPECT_EQ(trace(query, reply).error_message(), "unknown_payment:reports[1]");
   for (int i = 0; i < 64; ++i) query.add_reports(uint64_t(i) + 2);
   EXPECT_EQ(trace(query, reply).error_message(), "too_many_reports");
   query.clear_reports();
