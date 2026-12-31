@@ -378,6 +378,10 @@
 }
 
 @media (max-width: 759px) {
+  /* The demo's running counts always take their own line, so the page doesn't jump as they grow. */
+  .counters {
+    flex-basis: 100%;
+  }
   .page {
     padding: 16px;
   }

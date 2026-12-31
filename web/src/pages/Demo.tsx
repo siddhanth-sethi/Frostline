@@ -20,11 +20,11 @@ const count = (n: number) => n.toLocaleString('en-IN');
 
 function Counters({ stats }: { stats: Stats | null }) {
   return (
-    <p className="small row amount">
+    <p className="small row amount counters">
       <span>Simulated UPI traffic</span>
       <span data-testid="payments">{stats ? `${count(stats.payments)} payments` : 'starting…'}</span>
       <span>
-        {stats?.state === 'full' ? 'paused at 1,000,000' : stats?.state === 'running' ? `${count(stats.perSecond)}/s` : ''}
+        {stats?.state === 'full' ? 'paused at the limit' : stats?.state === 'running' ? `${count(stats.perSecond)}/s` : ''}
       </span>
     </p>
   );

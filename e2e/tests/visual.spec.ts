@@ -23,7 +23,7 @@ for (const width of [1440, 390]) {
         fullPage: true,
         maxDiffPixelRatio: 0.005,
         // These change from run to run: the running counters and the measured trace time.
-        mask: [page.locator('header p.amount'), ...(state.path === 'demo?step=8' ? [page.locator('.stepbar [aria-live]')] : [])],
+        mask: [page.locator('header .counters'), ...(state.path === 'demo?step=8' ? [page.locator('.stepbar [aria-live]')] : [])],
         maskColor: '#d9d9d9',
       });
     });

@@ -22,6 +22,17 @@ for (const size of SIZES) {
   });
 }
 
+// The counts change as the simulator runs; the page below them must not move.
+test('on a phone the running counts have a line of their own', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('demo');
+  await settled(page, 'demo');
+  const counters = page.locator('header .counters');
+  const width = async () => (await counters.boundingBox())!.width;
+  const header = (await page.locator('header').boundingBox())!.width;
+  expect(await width()).toBeGreaterThan(header - 40);
+});
+
 test('on a phone the trail is a list by layer', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('demo?step=6');
