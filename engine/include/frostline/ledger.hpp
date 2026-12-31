@@ -44,6 +44,7 @@ class Ledger : public LedgerReader {
   uint64_t accountCount() const { return accountsOwned_; }  // owned accounts, sinks left out
   uint64_t stateHash() const { return stateHash_; }
   const Account* account(AcctNo no) const { return accounts_.find(no); }
+  bool owned(AcctNo a) const { return owns(a); }
   Payment toPayment(PayIdx i) const;
 
   // The block lists. Public so tests can check them against a plain sorted vector.

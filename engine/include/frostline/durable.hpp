@@ -18,6 +18,7 @@
 namespace frost {
 
 struct AddOutcome {
+  // On a shard these count only payments whose sender it owns, so that shards add up.
   uint32_t added = 0, duplicates = 0;
   std::vector<std::pair<uint32_t, AddResult>> rejected;  // index in the batch, and why
   bool failed = false;  // the batch could not be saved; nothing in it was added

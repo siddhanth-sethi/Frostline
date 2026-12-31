@@ -111,12 +111,15 @@ void DurableLedger::commit(std::vector<Pending>& group) {
       const Payment& p = pending.payments[i];
       AddResult verdict = ledger_.check(p);
       if (verdict == AddResult::Added && !ids.insert(p.id).second) verdict = AddResult::Duplicate;
+      const bool mine = !options_.owns || options_.owns(p.from);
       if (verdict == AddResult::Added) {
         accepted.push_back(p);
-        ++pending.outcome.added;
-        if (!options_.owns || options_.owns(p.from)) hash ^= hashPayment(p);
+        if (mine) {
+          ++pending.outcome.added;
+          hash ^= hashPayment(p);
+        }
       } else if (verdict == AddResult::Duplicate) {
-        ++pending.outcome.duplicates;  // already saved: it counts as success
+        if (mine) ++pending.outcome.duplicates;  // already saved: it counts as success
       } else {
         pending.outcome.rejected.emplace_back(i, verdict);
       }

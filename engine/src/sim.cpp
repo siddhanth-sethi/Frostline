@@ -135,4 +135,24 @@ void Simulator::flush(std::vector<Payment>& out) {
   held_.clear();
 }
 
+// Simulated payment i has id kSimFirstPayment + i, so the furthest one saved says where to
+// carry on. A few are held back and may be missing, so each probe looks at two ids.
+uint64_t simulatedSoFar(LedgerReader& ledger) {
+  Payment p{};
+  auto saved = [&](uint64_t i) {
+    return ledger.findPayment(kSimFirstPayment + i, p) || ledger.findPayment(kSimFirstPayment + i + 1, p);
+  };
+  if (!saved(0)) return 0;
+  uint64_t low = 0, high = 1;  // saved(low), and not saved(high) once the loop ends
+  while (saved(high)) {
+    low = high;
+    high *= 2;
+  }
+  while (high - low > 1) {
+    const uint64_t middle = low + (high - low) / 2;
+    (saved(middle) ? low : high) = middle;
+  }
+  return low + 2;
+}
+
 }  // namespace frost

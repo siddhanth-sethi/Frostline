@@ -2,6 +2,7 @@
 #include <deque>
 #include <vector>
 
+#include "frostline/reader.hpp"
 #include "frostline/scenarios.hpp"
 #include "frostline/types.hpp"
 
@@ -12,6 +13,9 @@ namespace frost {
 inline constexpr TimeMs kSimStart = istTime(kDay1Dec2026, 9, 0);
 inline constexpr uint32_t kSimAccounts = 20'000;
 inline constexpr PayId kSimFirstPayment = 600'000'000'001;  // payment i has this id + i
+
+// How many simulated payments a ledger already holds, worked out from their ids.
+uint64_t simulatedSoFar(LedgerReader& ledger);
 
 class Simulator {
  public:

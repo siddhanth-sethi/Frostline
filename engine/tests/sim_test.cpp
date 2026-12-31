@@ -115,6 +115,19 @@ TEST(Sim, ResumingCarriesOnWithTheSamePaymentsItWouldHaveMade) {
   EXPECT_GT(resumed.next().id, first.id);
 }
 
+TEST(Sim, FindsHowFarASavedSimulationGot) {
+  for (int count : {0, 1, 2, 199, 200, 201, 5000}) {
+    Simulator sim(200, 9);
+    Ledger ledger;
+    for (int i = 0; i < count; ++i) ledger.add(sim.next());
+    const uint64_t far = simulatedSoFar(ledger);
+    // Never short by more than a probe, and never far past what was made.
+    EXPECT_GE(far + 2, sim.rolls() > 3 ? sim.rolls() - 3 : 0) << count;
+    EXPECT_LE(far, sim.rolls() + 2) << count;
+    if (count == 0) { EXPECT_EQ(far, 0u); }
+  }
+}
+
 TEST(Sim, RoundsTheAccountCountToWholeHundreds) {
   EXPECT_EQ(Simulator(250, 1).openings().size(), 200u);
   EXPECT_EQ(Simulator(7, 1).openings().size(), 100u);
