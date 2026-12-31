@@ -78,6 +78,40 @@ bool Ledger::findPayment(PayId id, Payment& out) {
   return true;
 }
 
+void Ledger::outflowsAfter(AcctNo acct, Key after, TimeMs asOf, uint32_t limit, bool withBalance,
+                           std::vector<Outflow>& out) {
+  out.clear();
+  const Account* a = accounts_.find(acct);
+  if (!a) return;
+  const Side& s = a->out;
+  for (Pos p = upperBound(s, after); p.b < s.blocks.size() && out.size() < limit; p = next(s, p)) {
+    const PayIdx idx = s.blocks[p.b].e[p.i].pay;
+    if (pays_[idx].ts > asOf) break;
+    const Paise cum = sumBefore(s, p);
+    const Paise before = withBalance ? sumBefore(a->in, lowerBound(a->in, keyAt(idx))) - cum : 0;
+    out.push_back({toPayment(idx), before, cum});
+  }
+}
+
+void Ledger::outflowsInRange(AcctNo acct, Paise lo, Paise hi, TimeMs asOf,
+                             std::vector<Outflow>& out) {
+  out.clear();
+  const Account* a = accounts_.find(acct);
+  if (!a || lo >= hi) return;
+  const Side& s = a->out;
+  for (Pos p = findByCum(s, lo); p.b < s.blocks.size(); p = next(s, p)) {
+    const PayIdx idx = s.blocks[p.b].e[p.i].pay;
+    const Paise cum = sumBefore(s, p);
+    if (cum >= hi || pays_[idx].ts > asOf) break;
+    out.push_back({toPayment(idx), 0, cum});
+  }
+}
+
+Paise Ledger::inflowStart(AcctNo acct, Key k) {
+  const Account* a = accounts_.find(acct);
+  return a ? sumBefore(a->in, lowerBound(a->in, k)) : 0;
+}
+
 Paise Ledger::balanceAt(AcctNo acct, TimeMs asOf) {
   const Account* a = accounts_.find(acct);
   if (!a) return 0;

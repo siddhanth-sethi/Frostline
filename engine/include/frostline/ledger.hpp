@@ -1,6 +1,7 @@
 #pragma once
 #include <functional>
 
+#include "frostline/reader.hpp"
 #include "frostline/store.hpp"
 
 namespace frost {
@@ -12,7 +13,7 @@ struct Pos {
 // Each account keeps two sorted lists: money in and money out. Each list is split into
 // blocks of at most kBlockMax entries, and both entries and blocks carry running totals,
 // so "how much went out before this payment?" never means adding the whole list up.
-class Ledger {
+class Ledger : public LedgerReader {
  public:
   static constexpr size_t kBlockMax = 512;
   // Larger amounts are refused: every amount stays exact in JSON and JavaScript (below 2^53).
@@ -27,8 +28,13 @@ class Ledger {
   AddResult store(const Payment& p);
   void buildIndexes(unsigned threads);
 
-  bool findPayment(PayId id, Payment& out);
-  Paise balanceAt(AcctNo acct, TimeMs asOf);
+  bool findPayment(PayId id, Payment& out) override;
+  void outflowsAfter(AcctNo acct, Key after, TimeMs asOf, uint32_t limit, bool withBalance,
+                     std::vector<Outflow>& out) override;
+  void outflowsInRange(AcctNo acct, Paise lo, Paise hi, TimeMs asOf,
+                       std::vector<Outflow>& out) override;
+  Paise inflowStart(AcctNo acct, Key k) override;
+  Paise balanceAt(AcctNo acct, TimeMs asOf) override;
 
   uint64_t paymentCount() const { return count_; }  // payments whose sender is owned
   uint64_t accountCount() const { return accountsOwned_; }  // owned accounts, sinks left out
