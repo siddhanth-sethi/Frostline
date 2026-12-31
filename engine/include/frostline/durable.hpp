@@ -1,5 +1,6 @@
 #pragma once
 // A ledger whose payments are on disk before anyone can see them (SERVER S2).
+#include <atomic>
 #include <chrono>
 #include <condition_variable>
 #include <deque>
@@ -61,6 +62,7 @@ class DurableLedger {
     return f(ledger_);
   }
 
+  uint64_t lsn() const { return lsn_; }  // payments saved in the log
   double commitP99Ms();
   uint64_t perSecond();
 
@@ -84,6 +86,7 @@ class DurableLedger {
   std::mutex turn_;
   std::shared_mutex data_;
   std::optional<LogWriter> log_;
+  std::atomic<uint64_t> lsn_ = 0;
   RecoveryInfo recovery_;
 
   std::mutex queueMutex_;

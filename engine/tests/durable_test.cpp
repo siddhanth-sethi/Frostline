@@ -52,6 +52,7 @@ TEST(Writer, WritesThenSyncsThenAppliesThenAnswers) {
   EXPECT_FALSE(out.failed);
   EXPECT_EQ(disk.events, (std::vector<std::string>{"write", "sync", "apply", "answer"}));
   EXPECT_EQ(server.count(), 3u);  // visible as soon as it is acknowledged
+  EXPECT_EQ(server.ledger.lsn(), 3u);
 }
 
 TEST(Writer, DropsBadAndRepeatedPaymentsAndCountsThem) {

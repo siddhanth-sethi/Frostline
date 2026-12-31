@@ -117,3 +117,12 @@ TEST(Recovery, DoesNotVerifyALogThatRepeatsAPayment) {
   log.append({&p, 1}, hashPayment(p));
   EXPECT_FALSE(start(disk)->recovery().verified);
 }
+
+TEST(Recovery, CountsSavedPaymentsFromWhereTheLogLeftOff) {
+  FakeDisk disk;
+  start(disk)->add({{1, 10, 20, 100, 1}, {2, 10, 20, 200, 2}});
+  auto back = start(disk);
+  EXPECT_EQ(back->lsn(), 2u);
+  back->add({{3, 10, 20, 300, 3}});
+  EXPECT_EQ(back->lsn(), 3u);
+}

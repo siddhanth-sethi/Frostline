@@ -56,6 +56,38 @@ add_executable(parity_writer parity/parity_writer.cpp tests/slow_checker.cpp)
 target_include_directories(parity_writer PRIVATE tests)
 target_link_libraries(parity_writer PRIVATE frost_core GTest::gtest_main)
 
+# The server edition: gRPC service, the engine program and the load generator.
+option(FROST_SERVER "Build the gRPC server and tools" ON)
+if(FROST_SERVER AND NOT FROST_FUZZ AND NOT FROST_SANITIZE)
+  find_package(PkgConfig REQUIRED)
+  pkg_check_modules(GRPC REQUIRED IMPORTED_TARGET grpc++ protobuf)
+  find_program(PROTOC protoc REQUIRED)
+  find_program(GRPC_PLUGIN grpc_cpp_plugin REQUIRED)
+  set(PROTO ${CMAKE_CURRENT_SOURCE_DIR}/proto/frostline.proto)
+  set(GEN ${CMAKE_CURRENT_BINARY_DIR}/gen)
+  set(GENERATED ${GEN}/frostline.pb.cc ${GEN}/frostline.grpc.pb.cc)
+  file(MAKE_DIRECTORY ${GEN})
+  add_custom_command(
+    OUTPUT ${GENERATED} ${GEN}/frostline.pb.h ${GEN}/frostline.grpc.pb.h
+    COMMAND ${PROTOC} -I ${CMAKE_CURRENT_SOURCE_DIR}/proto --cpp_out=${GEN} --grpc_out=${GEN}
+            --plugin=protoc-gen-grpc=${GRPC_PLUGIN} ${PROTO}
+    DEPENDS ${PROTO})
+  add_library(frost_proto STATIC ${GENERATED})
+  target_include_directories(frost_proto SYSTEM PUBLIC ${GEN})
+  target_compile_options(frost_proto PRIVATE -w)  # generated code
+  target_link_libraries(frost_proto PUBLIC PkgConfig::GRPC)
+
+  add_executable(frostline-engine server/main.cpp server/service.cpp)
+  target_link_libraries(frostline-engine PRIVATE frost_core frost_proto)
+  add_executable(loadgen server/loadgen.cpp)
+  target_link_libraries(loadgen PRIVATE frost_core frost_proto)
+
+  add_executable(service_tests server/service_test.cpp server/service.cpp)
+  target_include_directories(service_tests PRIVATE server)
+  target_link_libraries(service_tests PRIVATE frost_core frost_proto GTest::gtest_main)
+  gtest_discover_tests(service_tests DISCOVERY_TIMEOUT 120)
+endif()
+
 if(FROST_FUZZ)
   add_executable(trace_fuzz fuzz/trace_fuzz.cpp tests/slow_checker.cpp)
   target_include_directories(trace_fuzz PRIVATE tests)

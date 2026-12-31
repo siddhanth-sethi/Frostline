@@ -53,6 +53,7 @@ std::string DurableLedger::open() {
 
   log_.emplace(disk_, log.payments, options_.fileLimit);
   if (log_->broken()) return "the log cannot be opened for writing";
+  lsn_ = log.payments;
   writer_ = std::thread([this] { write(); });
   return "";
 }
@@ -138,6 +139,7 @@ void DurableLedger::commit(std::vector<Pending>& group) {
     std::lock_guard turn(turn_);  // no new readers until this is in
     std::unique_lock lock(data_);
     for (const Payment& p : accepted) ledger_.add(p);
+    lsn_ = log_->payments();
   }
   options_.observe("apply");
   answer(group);  // only after the data is synced and applied

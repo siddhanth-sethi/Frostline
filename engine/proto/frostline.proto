@@ -1,0 +1,93 @@
+// SERVER S3. Amounts are whole paise; times are milliseconds since 1970.
+syntax = "proto3";
+
+package frostline.v1;
+
+service Engine {
+  rpc AddPayments(AddPaymentsRequest) returns (AddPaymentsReply);
+  rpc Trace(TraceQuery) returns (TraceReply);
+  rpc GetAccount(AccountQuery) returns (Account);
+  rpc GetStats(Empty) returns (Stats);
+  rpc SimStart(SimRequest) returns (Empty);
+  rpc SimStop(Empty) returns (Empty);
+  rpc RunScenario(ScenarioRequest) returns (AddPaymentsReply);
+  // Only with --demo. Exits at once, as a crash would.
+  rpc Crash(Empty) returns (Empty);
+}
+
+message Empty {}
+
+message Payment {
+  uint64 id = 1;
+  uint64 from = 2;
+  uint64 to = 3;
+  int64 amount = 4;
+  int64 ts = 5;
+}
+
+message AddPaymentsRequest {
+  repeated Payment payments = 1;  // at most 5,000
+}
+message Rejected {
+  uint32 index = 1;
+  string reason = 2;  // bad_amount, same_account or bad_id
+}
+message AddPaymentsReply {
+  uint32 added = 1;
+  uint32 duplicates = 2;  // already saved, so they count as success
+  repeated Rejected rejected = 3;
+}
+
+message TraceQuery {
+  string rule = 1;  // victims_first, oldest_first or proportional
+  repeated uint64 reports = 2;  // at most 64
+  optional int64 as_of = 3;
+}
+message TraceReply {
+  string json = 1;  // the shape of ENGINE E7, the same as in the browser
+  uint64 micros = 2;
+}
+
+message AccountQuery {
+  uint64 no = 1;
+}
+message Account {
+  uint64 no = 1;
+  int64 balance = 2;
+  int64 in = 3;
+  int64 out = 4;
+}
+
+message Recovery {
+  uint64 payments = 1;
+  uint64 millis = 2;
+  uint64 torn_bytes = 3;
+  bool verified = 4;
+}
+message ShardStats {
+  uint32 id = 1;
+  string state = 2;
+  uint64 payments = 3;
+}
+message Stats {
+  string state = 1;  // recovering or ready
+  uint64 payments = 2;
+  uint64 accounts = 3;
+  uint64 lsn = 4;
+  string state_hash = 5;  // 16 hex digits: too big for a JavaScript number
+  uint64 per_second = 6;
+  double commit_p99_ms = 7;
+  uint64 last_trace_micros = 8;
+  Recovery recovery = 9;
+  repeated ShardStats shards = 10;
+}
+
+message SimRequest {
+  uint32 rate = 1;  // payments a second
+  uint32 accounts = 2;
+  uint64 seed = 3;
+}
+message ScenarioRequest {
+  string name = 1;  // asha, ring, official-1 or official-2
+  uint32 step = 2;  // 0 means all of it
+}
