@@ -12,9 +12,9 @@ namespace {
 
 using Taint = std::vector<Paise>;
 
-// Outflows fetched per account at a time: a few at first, doubling while they keep being
-// used. An account is often visited once and pays out once, and each fetched outflow costs a
-// search of its balance under `proportional`.
+// Outflows fetched per account at a time. Under victims_first an account is often visited once
+// and pays out once, so a few are fetched first, doubling while they keep being used. Under
+// proportional an account keeps paying out stolen money, so the full page pays off at once.
 constexpr uint32_t kFirstPage = 4, kPage = 32;
 
 Paise sum(const Taint& t) { return std::accumulate(t.begin(), t.end(), Paise{0}); }
@@ -69,7 +69,7 @@ struct Active {
   Taint taint;
   Paise total = 0, received = 0;
   std::deque<Outflow> page;  // the next outflows, oldest first
-  uint32_t fetch = kFirstPage;
+  uint32_t fetch = 0;  // how many outflows to ask for next
   Key cursor{std::numeric_limits<TimeMs>::min(), 0};  // everything up to here is done
   bool queued = false;
 };
@@ -172,6 +172,8 @@ class Walk {
     return moved;
   }
 
+  uint32_t firstPage() const { return req_.rule == Rule::VictimsFirst ? kFirstPage : kPage; }
+
   void queueNext(uint32_t i) {
     Active& a = act_[i];
     if (a.queued || a.total == 0) return;
@@ -196,6 +198,7 @@ class Walk {
       act_.emplace_back();
       act_.back().no = p.to;
       act_.back().taint.assign(reports_.size(), 0);
+      act_.back().fetch = firstPage();
     }
     const uint32_t i = it->second;
     Active& b = act_[i];
@@ -207,7 +210,7 @@ class Walk {
     // Outflows before this money arrived could not have carried it.
     while (!b.page.empty() && !(keyOf(p) < keyOf(b.page.front().pay))) {
       b.page.pop_front();
-      b.fetch = kFirstPage;  // what was fetched ahead went unused
+      b.fetch = firstPage();  // what was fetched ahead went unused
     }
     if (b.cursor < keyOf(p)) b.cursor = keyOf(p);
     queueNext(i);
