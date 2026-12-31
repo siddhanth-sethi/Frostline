@@ -1,12 +1,37 @@
 /// <reference types="vitest/config" />
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
-import { defineConfig } from 'vite';
+import { copyFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { defineConfig, type Plugin } from 'vite';
+
+// The one content security policy for the site: nothing from anywhere else.
+export const CSP =
+  "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; " +
+  "img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; " +
+  "object-src 'none'; base-uri 'none'";
+
+// Added only to the built site: the dev server needs inline scripts to reload pages.
+function sitePolicy(): Plugin {
+  return {
+    name: 'site-policy',
+    apply: 'build',
+    transformIndexHtml: () => [
+      { tag: 'meta', attrs: { 'http-equiv': 'Content-Security-Policy', content: CSP }, injectTo: 'head-prepend' },
+    ],
+    // GitHub Pages serves 404.html for any path it has no file for, which makes deep links work.
+    closeBundle() {
+      const dist = resolve(import.meta.dirname, 'dist');
+      copyFileSync(resolve(dist, 'index.html'), resolve(dist, '404.html'));
+    },
+  };
+}
 
 export default defineConfig(({ command, isPreview }) => ({
   // GitHub Pages serves the site under /frostline/. The server edition sets VITE_BASE=/.
   base: process.env.VITE_BASE ?? (command === 'build' || isPreview ? '/frostline/' : '/'),
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), sitePolicy()],
+  worker: { format: 'es' },
   test: {
     environment: 'jsdom',
     include: ['test/**/*.test.{ts,tsx}'],
