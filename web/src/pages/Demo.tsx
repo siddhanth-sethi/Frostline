@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useSearchParams } from 'react-router';
+import { useLocation, useNavigationType, useSearchParams } from 'react-router';
 import { Panel } from '../demo/Panel.tsx';
 import { LAST_STEP, MAX_MINUTES, questionFor, STEPS } from '../demo/script.ts';
 import { useShortcuts } from '../demo/shortcuts.ts';
@@ -43,18 +43,21 @@ export function Demo({ createBackend }: { createBackend?: BackendFactory }) {
   const question = questionFor(step, rule, minutes);
   const { stats, story, result, fresh, failed, retry } = useDemoEngine(createBackend, question);
 
-  // Where we are heading. Keys can arrive faster than the page redraws.
+  // Where we are heading. Keys can arrive faster than the page redraws, so this runs ahead of
+  // `step`. It follows the address only when something else changed it: back, forward, a link.
   const heading = useRef(step);
+  const location = useLocation();
+  const arrivedBy = useNavigationType();
   useEffect(() => {
-    heading.current = step;
-  }, [step]);
+    if (arrivedBy === 'POP' || !location.state?.own) heading.current = step;
+  }, [location, arrivedBy, step]);
   const goTo = useCallback(
     (next: number) => {
       const to = clamp(next);
       if (to === heading.current) return;
       heading.current = to;
       setMinutes(defaultMinutes(to));
-      setParams(to === 1 ? {} : { step: String(to) });
+      setParams(to === 1 ? {} : { step: String(to) }, { state: { own: true } });
     },
     [setParams],
   );

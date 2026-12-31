@@ -2,6 +2,8 @@ import { defineConfig, devices } from '@playwright/test';
 
 // Set SITE_URL to test a site that is already running, such as the published one.
 const external = process.env.SITE_URL;
+// A project's own testIgnore replaces the general one, so the screenshots are listed here too.
+const NOT_CHROMIUM = ['**/chromium/**', '**/visual.spec.ts'];
 // `make visual` runs the browser in the Playwright Linux image, so screenshots are the same
 // everywhere, while the site is served from this machine.
 const remoteBrowser = process.env.VISUAL_BROWSER;
@@ -22,9 +24,8 @@ export default defineConfig({
   },
   projects: [
     { name: 'chromium', use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } },
-    // Tests in tests/chromium use things only Chromium offers.
-    { name: 'firefox', testIgnore: '**/chromium/**', use: { ...devices['Desktop Firefox'], viewport: { width: 1440, height: 900 } } },
-    { name: 'webkit', testIgnore: '**/chromium/**', use: { ...devices['Desktop Safari'], viewport: { width: 1440, height: 900 } } },
+      { name: 'firefox', testIgnore: NOT_CHROMIUM, use: { ...devices['Desktop Firefox'], viewport: { width: 1440, height: 900 } } },
+    { name: 'webkit', testIgnore: NOT_CHROMIUM, use: { ...devices['Desktop Safari'], viewport: { width: 1440, height: 900 } } },
   ],
   webServer: external
     ? undefined

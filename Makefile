@@ -100,3 +100,9 @@ visual:
 
 visual-update:
 	scripts/visual.sh --update-snapshots
+
+.PHONY: smoke
+
+# make smoke URL=https://...
+smoke:
+	scripts/smoke.sh $(URL)

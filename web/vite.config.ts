@@ -12,6 +12,8 @@ export const CSP =
   "img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; " +
   "object-src 'none'; base-uri 'none'";
 
+const ROUTES = ['demo', 'proof', 'check', 'lab'];
+
 // Added only to the built site: the dev server needs inline scripts to reload pages.
 function sitePolicy(): Plugin {
   return {
@@ -21,9 +23,10 @@ function sitePolicy(): Plugin {
       { tag: 'meta', attrs: { 'http-equiv': 'Content-Security-Policy', content: CSP }, injectTo: 'head-prepend' },
     ],
     // GitHub Pages serves 404.html for any path it has no file for, which makes deep links work.
+    // Each real page also gets its own file, so opening it directly answers 200, not 404.
     closeBundle() {
       const dist = resolve(import.meta.dirname, 'dist');
-      copyFileSync(resolve(dist, 'index.html'), resolve(dist, '404.html'));
+      for (const name of ['404', ...ROUTES]) copyFileSync(resolve(dist, 'index.html'), resolve(dist, `${name}.html`));
     },
   };
 }
