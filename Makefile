@@ -28,8 +28,9 @@ web-dev:
 	npm run dev -w web
 
 test-web: parity
-	npm run test -w web
+	npm run coverage -w web
 	npm run build -w web
+	node scripts/size-check.mjs
 
 
 
@@ -44,6 +45,9 @@ check:
 	$(MAKE) fuzz
 	$(MAKE) mutate-engine
 	$(MAKE) test-web
+	$(MAKE) e2e
+	$(MAKE) lighthouse
+	$(MAKE) visual
 	scripts/mark-checked.sh
 
 .PHONY: security
@@ -84,3 +88,15 @@ e2e:
 
 e2e-all:
 	npm run test -w e2e
+
+.PHONY: lighthouse visual visual-update
+
+lighthouse:
+	npm run build -w web
+	node e2e/lighthouse.mjs
+
+visual:
+	scripts/visual.sh
+
+visual-update:
+	scripts/visual.sh --update-snapshots

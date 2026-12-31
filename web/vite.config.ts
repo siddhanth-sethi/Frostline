@@ -39,5 +39,19 @@ export default defineConfig(({ command, isPreview }) => ({
     environment: 'jsdom',
     include: ['test/**/*.test.{ts,tsx}'],
     setupFiles: ['test/setup.ts'],
+    coverage: {
+      provider: 'v8',
+      include: ['src/**/*.{ts,tsx}', 'sw-plugin.ts'],
+      // The wasm glue is generated; main and worker are the two lines that start things,
+      // which the browser tests cover. The styleguide exists only in development.
+      exclude: ['src/wasm/**', 'src/main.tsx', 'src/engine/worker.ts', 'src/pages/Styleguide.tsx', 'src/**/*.d.ts', 'src/engine/types.ts'],
+      reporter: ['text-summary', 'text'],
+      // TESTING "Limits that fail the build".
+      thresholds: {
+        'src/lib/**': { lines: 95 },
+        'src/trail/layout.ts': { lines: 95 },
+        'src/**': { lines: 85 },
+      },
+    },
   },
 }));
