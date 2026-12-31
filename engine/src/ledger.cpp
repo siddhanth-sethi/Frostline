@@ -1,8 +1,89 @@
 #include "frostline/ledger.hpp"
 
 #include <algorithm>
+#include <limits>
+#include <thread>
 
 namespace frost {
+
+AcctIdx Ledger::open(AcctNo no) {
+  const uint32_t before = accounts_.size();
+  const AcctIdx i = accounts_.open(no);
+  if (i == before && !isSink(no) && owns(no)) ++accountsOwned_;
+  return i;
+}
+
+// Checks a payment and stores it, but does not put it in any account's list.
+AddResult Ledger::accept(const Payment& p, PayIdx& idx) {
+  if (p.amount <= 0 || p.amount > kMaxAmount) return AddResult::BadAmount;
+  if (p.from == p.to) return AddResult::SameAccount;
+  if (p.id == 0 || p.from == 0 || p.to == 0) return AddResult::BadId;
+  if (ids_.contains(p.id)) return AddResult::Duplicate;
+  // A list total that no longer fits in 64 bits would corrupt every later balance.
+  constexpr Paise kFull = std::numeric_limits<Paise>::max() - kMaxAmount;
+  if (const Account* a = accounts_.find(p.from); a && a->out.total > kFull) return AddResult::BadAmount;
+  if (const Account* a = accounts_.find(p.to); a && a->in.total > kFull) return AddResult::BadAmount;
+
+  idx = pays_.push({p.id, p.ts, p.amount, open(p.from), open(p.to)});
+  ids_.emplace(p.id, idx);
+  if (owns(p.from)) {
+    ++count_;
+    stateHash_ ^= hashPayment(p);
+  }
+  return AddResult::Added;
+}
+
+AddResult Ledger::add(const Payment& p) {
+  PayIdx idx = 0;
+  const AddResult r = accept(p, idx);
+  if (r != AddResult::Added) return r;
+  if (owns(p.from)) insert(accounts_[pays_[idx].from].out, idx);
+  if (owns(p.to)) insert(accounts_[pays_[idx].to].in, idx);
+  return r;
+}
+
+AddResult Ledger::store(const Payment& p) {
+  PayIdx idx = 0;
+  return accept(p, idx);
+}
+
+// Thread t fills the lists of accounts whose index % threads == t, so no two threads touch
+// the same list. Each thread reads the payments in the order they were stored.
+void Ledger::buildIndexes(unsigned threads) {
+  threads = std::max(1u, threads);
+  std::vector<uint8_t> mine(accounts_.size());
+  for (AcctIdx i = 0; i < accounts_.size(); ++i) mine[i] = owns(accounts_[i].no);
+  auto work = [&](unsigned t) {
+    for (PayIdx i = 0; i < pays_.size(); ++i) {
+      const Stored& p = pays_[i];
+      if (p.from % threads == t && mine[p.from]) insert(accounts_[p.from].out, i);
+      if (p.to % threads == t && mine[p.to]) insert(accounts_[p.to].in, i);
+    }
+  };
+  std::vector<std::thread> pool;
+  for (unsigned t = 1; t < threads; ++t) pool.emplace_back(work, t);
+  work(0);
+  for (std::thread& th : pool) th.join();
+}
+
+Payment Ledger::toPayment(PayIdx i) const {
+  const Stored& p = pays_[i];
+  return {p.id, accounts_[p.from].no, accounts_[p.to].no, p.amount, p.ts};
+}
+
+bool Ledger::findPayment(PayId id, Payment& out) {
+  const auto it = ids_.find(id);
+  if (it == ids_.end()) return false;
+  out = toPayment(it->second);
+  return true;
+}
+
+Paise Ledger::balanceAt(AcctNo acct, TimeMs asOf) {
+  const Account* a = accounts_.find(acct);
+  if (!a) return 0;
+  const Key upTo{asOf, std::numeric_limits<PayId>::max()};
+  return sumBefore(a->in, upperBound(a->in, upTo)) - sumBefore(a->out, upperBound(a->out, upTo));
+}
 
 void Ledger::insert(Side& s, PayIdx pay) {
   const Paise amt = pays_[pay].amount;

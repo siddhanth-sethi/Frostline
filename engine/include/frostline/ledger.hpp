@@ -1,4 +1,6 @@
 #pragma once
+#include <functional>
+
 #include "frostline/store.hpp"
 
 namespace frost {
@@ -13,6 +15,26 @@ struct Pos {
 class Ledger {
  public:
   static constexpr size_t kBlockMax = 512;
+  // Larger amounts are refused: every amount stays exact in JSON and JavaScript (below 2^53).
+  static constexpr Paise kMaxAmount = 9'007'199'254'740'991;
+
+  // A shard passes a function saying which accounts are its own.
+  using Owns = std::function<bool(AcctNo)>;
+  explicit Ledger(Owns owns = {}) : owns_(std::move(owns)) {}
+
+  AddResult add(const Payment& p);
+  // Recovery: store() everything, then buildIndexes() once, on several threads.
+  AddResult store(const Payment& p);
+  void buildIndexes(unsigned threads);
+
+  bool findPayment(PayId id, Payment& out);
+  Paise balanceAt(AcctNo acct, TimeMs asOf);
+
+  uint64_t paymentCount() const { return count_; }  // payments whose sender is owned
+  uint64_t accountCount() const { return accountsOwned_; }  // owned accounts, sinks left out
+  uint64_t stateHash() const { return stateHash_; }
+  const Account* account(AcctNo no) const { return accounts_.find(no); }
+  Payment toPayment(PayIdx i) const;
 
   // The block lists. Public so tests can check them against a plain sorted vector.
   PayIdx keep(const Stored& p) { return pays_.push(p); }
@@ -27,8 +49,15 @@ class Ledger {
 
  private:
   void splitBlock(Side& s, size_t b);
+  AddResult accept(const Payment& p, PayIdx& idx);
+  bool owns(AcctNo a) const { return !owns_ || owns_(a); }
+  AcctIdx open(AcctNo no);
 
+  Owns owns_;
   PaymentStore pays_;
+  AccountBook accounts_;
+  ankerl::unordered_dense::map<PayId, PayIdx> ids_;
+  uint64_t stateHash_ = 0, count_ = 0, accountsOwned_ = 0;
 };
 
 }  // namespace frost
