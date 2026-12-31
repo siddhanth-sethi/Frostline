@@ -5,8 +5,12 @@
 #include <cstdlib>
 #include <thread>
 
+#include "coordinator.hpp"
 #include "frostline/loadgen.hpp"
+#include "frostline/scenarios.hpp"
+#include "frostline/trace.hpp"
 #include "service.hpp"
+#include "shard_grpc.hpp"
 
 using namespace frost;
 namespace api = frostline::v1;
@@ -228,4 +232,125 @@ TEST(LoadPayments, AreTheSameEveryTimeAndNeverPayThemselves) {
     ASSERT_GT(p.amount, 0);
     ASSERT_EQ(p.id, kLoadFirstId + i + 1);
   }
+}
+
+// Four shard servers and a coordinator, over real connections.
+namespace {
+
+struct Node {
+  std::unique_ptr<Disk> disk;
+  std::unique_ptr<DurableLedger> ledger;
+  std::unique_ptr<EngineService> service;
+  std::unique_ptr<ShardReaderService> reader;
+  std::unique_ptr<grpc::Server> server;
+  std::string folder, address;
+
+  void start(uint32_t id, uint32_t n) {
+    disk = openDisk(folder);
+    DurableOptions o;
+    o.owns = [id, n](AcctNo a) { return shardOf(a, n) == id; };
+    ledger = std::make_unique<DurableLedger>(*disk, o);
+    ASSERT_EQ(ledger->open(), "");
+    service = std::make_unique<EngineService>(*ledger, false, true);
+    service->ready();
+    reader = std::make_unique<ShardReaderService>(*ledger, service->isReady());
+    grpc::ServerBuilder builder;
+    int port = 0;
+    builder.AddListeningPort(address.empty() ? "127.0.0.1:0" : address, grpc::InsecureServerCredentials(), &port);
+    builder.RegisterService(service.get());
+    builder.RegisterService(reader.get());
+    server = builder.BuildAndStart();
+    ASSERT_TRUE(server);
+    address = "127.0.0.1:" + std::to_string(port);
+  }
+  void stop() {
+    server->Shutdown(std::chrono::system_clock::now());
+    server.reset();
+    service.reset();
+    reader.reset();
+    ledger.reset();
+  }
+};
+
+}  // namespace
+
+TEST(Coordinator, AnswersLikeOneEngineAndNeverPartially) {
+  constexpr uint32_t kShards = 4;
+  std::vector<Node> nodes(kShards);
+  std::vector<std::string> peers;
+  for (uint32_t i = 0; i < kShards; ++i) {
+    char folder[] = "/tmp/frostshard-XXXXXX";
+    ASSERT_NE(mkdtemp(folder), nullptr);
+    nodes[i].folder = folder;
+    nodes[i].start(i, kShards);
+    peers.push_back(nodes[i].address);
+  }
+  CoordinatorService coordinator(peers, false);
+  grpc::ServerContext context;
+
+  api::ScenarioRequest story;
+  story.set_name("ring");
+  api::AddPaymentsReply added;
+  ASSERT_TRUE(coordinator.RunScenario(&context, &story, &added).ok());
+  EXPECT_EQ(added.added(), scenarioPayments("ring", 0).size());
+  ASSERT_TRUE(coordinator.RunScenario(&context, &story, &added).ok());
+  EXPECT_EQ(added.duplicates(), scenarioPayments("ring", 0).size());
+
+  Ledger one;
+  for (const Payment& p : scenarioPayments("ring", 0)) one.add(p);
+  api::TraceQuery query;
+  for (PayId id : scenario("ring").reports) query.add_reports(id);
+  for (const char* rule : {"victims_first", "oldest_first", "proportional"}) {
+    query.set_rule(rule);
+    api::TraceReply whole, split;
+    ASSERT_TRUE(traceWith(one, query, &whole).ok());
+    ASSERT_TRUE(coordinator.Trace(&context, &query, &split).ok()) << rule;
+    EXPECT_EQ(split.json(), whole.json()) << rule;
+  }
+
+  api::Stats stats;
+  api::Empty empty;
+  ASSERT_TRUE(coordinator.GetStats(&context, &empty, &stats).ok());
+  EXPECT_EQ(stats.payments(), one.paymentCount());
+  EXPECT_EQ(stats.state_hash(), hex(one.stateHash()));
+  ASSERT_EQ(stats.shards_size(), 4);
+  EXPECT_TRUE(stats.recovery().verified());
+  api::AccountQuery who;
+  who.set_no(910'000);
+  api::Account account;
+  ASSERT_TRUE(coordinator.GetAccount(&context, &who, &account).ok());
+  EXPECT_EQ(account.balance(), one.balanceAt(910'000, kNoAsOf));
+
+  // A shard by itself refuses what needs the whole ledger.
+  api::TraceReply ignored;
+  EXPECT_EQ(nodes[0].service->Trace(&context, &query, &ignored).error_message(), "ask_the_coordinator");
+  EXPECT_EQ(nodes[0].service->RunScenario(&context, &story, &added).error_message(), "ask_the_coordinator");
+  api::SimRequest sim;
+  EXPECT_EQ(nodes[0].service->SimStart(&context, &sim, &empty).error_message(), "ask_the_coordinator");
+
+  // One shard down: unavailable, or the whole answer; never part of one.
+  const uint32_t victimShard = shardOf(910'000 + 1, kShards);
+  nodes[victimShard].stop();
+  query.set_rule("victims_first");
+  api::TraceReply reply;
+  const grpc::Status status = coordinator.Trace(&context, &query, &reply);
+  EXPECT_EQ(status.error_code(), StatusCode::UNAVAILABLE) << reply.json();
+  api::Stats without;  // a fresh reply, as every real call gets
+  ASSERT_TRUE(coordinator.GetStats(&context, &empty, &without).ok());
+  ASSERT_EQ(without.shards_size(), 4);
+  EXPECT_EQ(without.shards(int(victimShard)).state(), "down");
+  EXPECT_LT(without.payments(), one.paymentCount());
+
+  // It comes back with its log, and everything answers again.
+  nodes[victimShard].start(victimShard, kShards);
+  api::TraceReply whole;
+  ASSERT_TRUE(traceWith(one, query, &whole).ok());
+  api::TraceReply back;
+  grpc::Status again = coordinator.Trace(&context, &query, &back);
+  for (int i = 0; i < 100 && !again.ok(); ++i) {
+    std::this_thread::sleep_for(std::chrono::milliseconds(50));
+    again = coordinator.Trace(&context, &query, &back);
+  }
+  EXPECT_EQ(back.json(), whole.json());
+  for (Node& node : nodes) node.stop();
 }

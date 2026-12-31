@@ -17,6 +17,7 @@ using grpc::StatusCode;
 
 namespace {
 const Status kRecovering(StatusCode::UNAVAILABLE, "recovering");
+const Status kAskCoordinator(StatusCode::FAILED_PRECONDITION, "ask_the_coordinator");
 
 const char* reasonName(AddResult r) {
   switch (r) {
@@ -26,6 +27,61 @@ const char* reasonName(AddResult r) {
   }
 }
 }  // namespace
+
+uint64_t nowMs() {
+  return uint64_t(std::chrono::duration_cast<std::chrono::milliseconds>(
+                      std::chrono::system_clock::now().time_since_epoch())
+                      .count());
+}
+
+std::string hex(uint64_t hash) {
+  char text[17];
+  std::snprintf(text, sizeof text, "%016llx", static_cast<unsigned long long>(hash));
+  return text;
+}
+
+std::vector<Payment> paymentsOf(const api::AddPaymentsRequest& request) {
+  std::vector<Payment> payments;
+  payments.reserve(size_t(request.payments_size()));
+  for (const api::Payment& p : request.payments()) {
+    payments.push_back({p.id(), p.from(), p.to(), p.amount(), p.ts()});
+  }
+  return payments;
+}
+
+void describe(const AddOutcome& out, api::AddPaymentsReply* reply) {
+  reply->set_added(out.added);
+  reply->set_duplicates(out.duplicates);
+  for (const auto& [index, reason] : out.rejected) {
+    api::Rejected* r = reply->add_rejected();
+    r->set_index(index);
+    r->set_reason(reasonName(reason));
+  }
+}
+
+Status traceWith(LedgerReader& ledger, const api::TraceQuery& request, api::TraceReply* reply) {
+  TraceRequest query;
+  if (!parseRule(request.rule(), query.rule)) return {StatusCode::INVALID_ARGUMENT, "unknown_rule"};
+  if (size_t(request.reports_size()) > kMaxReports) return {StatusCode::INVALID_ARGUMENT, "too_many_reports"};
+  query.reports.assign(request.reports().begin(), request.reports().end());
+  if (request.has_as_of()) query.asOf = request.as_of();
+
+  const auto started = std::chrono::steady_clock::now();
+  const TraceResult result = trace(ledger, query);
+  const auto micros = uint64_t(
+      std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - started).count());
+  if (result.error == "unknown_payment") {
+    // Say which report it was, so the API can name the field.
+    size_t unknown = 0;
+    Payment p{};
+    while (unknown < query.reports.size() && ledger.findPayment(query.reports[unknown], p)) ++unknown;
+    return {StatusCode::NOT_FOUND, "unknown_payment:reports[" + std::to_string(unknown) + "]"};
+  }
+  if (!result.error.empty()) return {StatusCode::INVALID_ARGUMENT, result.error};
+  reply->set_json(toJson(query, result));
+  reply->set_micros(micros);
+  return Status::OK;
+}
 
 void SimRunner::start(uint32_t rate, uint32_t accounts, uint64_t seed, uint64_t made) {
   std::lock_guard lock(mutex_);
@@ -60,21 +116,15 @@ void SimRunner::stop() {
   if (thread_.joinable()) thread_.join();
 }
 
-EngineService::EngineService(DurableLedger& ledger, bool demo)
-    : ledger_(ledger), demo_(demo), sim_([&ledger](std::vector<Payment> batch) {
+EngineService::EngineService(DurableLedger& ledger, bool demo, bool shard)
+    : ledger_(ledger), demo_(demo), shard_(shard), sim_([&ledger](std::vector<Payment> batch) {
         return !ledger.add(std::move(batch)).failed;
       }) {}
 
 Status EngineService::save(std::vector<Payment> payments, api::AddPaymentsReply* reply) {
   const AddOutcome out = ledger_.add(std::move(payments));
   if (out.failed) return {StatusCode::RESOURCE_EXHAUSTED, "the batch could not be saved"};
-  reply->set_added(out.added);
-  reply->set_duplicates(out.duplicates);
-  for (const auto& [index, reason] : out.rejected) {
-    api::Rejected* r = reply->add_rejected();
-    r->set_index(index);
-    r->set_reason(reasonName(reason));
-  }
+  describe(out, reply);
   return Status::OK;
 }
 
@@ -82,40 +132,15 @@ Status EngineService::AddPayments(grpc::ServerContext*, const api::AddPaymentsRe
                                   api::AddPaymentsReply* reply) {
   if (!ready_) return kRecovering;
   if (size_t(request->payments_size()) > kMaxBatch) return {StatusCode::INVALID_ARGUMENT, "too_many_payments"};
-  std::vector<Payment> payments;
-  payments.reserve(size_t(request->payments_size()));
-  for (const api::Payment& p : request->payments()) {
-    payments.push_back({p.id(), p.from(), p.to(), p.amount(), p.ts()});
-  }
-  return save(std::move(payments), reply);
+  return save(paymentsOf(*request), reply);
 }
 
 Status EngineService::Trace(grpc::ServerContext*, const api::TraceQuery* request, api::TraceReply* reply) {
   if (!ready_) return kRecovering;
-  TraceRequest query;
-  if (!parseRule(request->rule(), query.rule)) return {StatusCode::INVALID_ARGUMENT, "unknown_rule"};
-  if (size_t(request->reports_size()) > kMaxReports) return {StatusCode::INVALID_ARGUMENT, "too_many_reports"};
-  query.reports.assign(request->reports().begin(), request->reports().end());
-  if (request->has_as_of()) query.asOf = request->as_of();
-
-  const auto started = std::chrono::steady_clock::now();
-  size_t unknown = 0;  // the first report that names no payment
-  const TraceResult result = ledger_.read([&](Ledger& ledger) { return trace(ledger, query); });
-  const auto micros = uint64_t(
-      std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - started).count());
-  if (result.error == "unknown_payment") {
-    ledger_.read([&](Ledger& ledger) {
-      Payment p{};
-      while (unknown < query.reports.size() && ledger.findPayment(query.reports[unknown], p)) ++unknown;
-      return 0;
-    });
-    return {StatusCode::NOT_FOUND, "unknown_payment:reports[" + std::to_string(unknown) + "]"};
-  }
-  if (!result.error.empty()) return {StatusCode::INVALID_ARGUMENT, result.error};
-  lastTraceMicros_ = micros;
-  reply->set_json(toJson(query, result));
-  reply->set_micros(micros);
-  return Status::OK;
+  if (shard_) return kAskCoordinator;
+  const Status status = ledger_.read([&](Ledger& ledger) { return traceWith(ledger, *request, reply); });
+  if (status.ok()) lastTraceMicros_ = reply->micros();
+  return status;
 }
 
 Status EngineService::GetAccount(grpc::ServerContext*, const api::AccountQuery* request, api::Account* reply) {
@@ -138,9 +163,7 @@ Status EngineService::GetStats(grpc::ServerContext*, const api::Empty*, api::Sta
   ledger_.read([&](Ledger& l) {
     reply->set_payments(l.paymentCount());
     reply->set_accounts(l.accountCount());
-    char hash[17];
-    std::snprintf(hash, sizeof hash, "%016llx", static_cast<unsigned long long>(l.stateHash()));
-    reply->set_state_hash(hash);
+    reply->set_state_hash(hex(l.stateHash()));
     return 0;
   });
   reply->set_lsn(ledger_.lsn());
@@ -156,32 +179,12 @@ Status EngineService::GetStats(grpc::ServerContext*, const api::Empty*, api::Sta
   return Status::OK;
 }
 
-// Simulated payment i has id kSimFirstPayment + i, so the furthest one saved says where to
-// carry on. A few are held back and may be missing, so each probe looks at two ids.
-uint64_t EngineService::simulatedSoFar() {
-  return ledger_.read([](Ledger& ledger) -> uint64_t {
-    Payment p{};
-    auto saved = [&](uint64_t i) {
-      return ledger.findPayment(kSimFirstPayment + i, p) || ledger.findPayment(kSimFirstPayment + i + 1, p);
-    };
-    if (!saved(0)) return 0;
-    uint64_t low = 0, high = 1;  // saved(low), and not saved(high) once the loop ends
-    while (saved(high)) {
-      low = high;
-      high *= 2;
-    }
-    while (high - low > 1) {
-      const uint64_t middle = low + (high - low) / 2;
-      (saved(middle) ? low : high) = middle;
-    }
-    return low + 2;
-  });
-}
-
 Status EngineService::SimStart(grpc::ServerContext*, const api::SimRequest* request, api::Empty*) {
   if (!ready_) return kRecovering;
+  if (shard_) return kAskCoordinator;
   sim_.start(request->rate() ? request->rate() : 1000, request->accounts() ? request->accounts() : kSimAccounts,
-             request->seed() ? request->seed() : 42, simulatedSoFar());
+             request->seed() ? request->seed() : 42,
+             ledger_.read([](Ledger& l) { return simulatedSoFar(l); }));
   return Status::OK;
 }
 
@@ -193,6 +196,7 @@ Status EngineService::SimStop(grpc::ServerContext*, const api::Empty*, api::Empt
 Status EngineService::RunScenario(grpc::ServerContext*, const api::ScenarioRequest* request,
                                   api::AddPaymentsReply* reply) {
   if (!ready_) return kRecovering;
+  if (shard_) return kAskCoordinator;
   std::vector<Payment> payments = scenarioPayments(request->name(), int(request->step()));
   if (scenario(request->name()).payments.empty()) return {StatusCode::INVALID_ARGUMENT, "unknown_scenario"};
   return save(std::move(payments), reply);

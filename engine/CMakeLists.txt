@@ -77,12 +77,14 @@ if(FROST_SERVER AND NOT FROST_FUZZ AND NOT FROST_SANITIZE)
   target_compile_options(frost_proto PRIVATE -w)  # generated code
   target_link_libraries(frost_proto PUBLIC PkgConfig::GRPC)
 
-  add_executable(frostline-engine server/main.cpp server/service.cpp)
+  add_executable(frostline-engine server/main.cpp server/service.cpp server/shard_grpc.cpp
+                 server/coordinator.cpp)
   target_link_libraries(frostline-engine PRIVATE frost_core frost_proto)
   add_executable(loadgen server/loadgen.cpp)
   target_link_libraries(loadgen PRIVATE frost_core frost_proto)
 
-  add_executable(service_tests server/service_test.cpp server/service.cpp)
+  add_executable(service_tests server/service_test.cpp server/service.cpp server/shard_grpc.cpp
+                 server/coordinator.cpp)
   target_include_directories(service_tests PRIVATE server)
   target_link_libraries(service_tests PRIVATE frost_core frost_proto GTest::gtest_main)
   gtest_discover_tests(service_tests DISCOVERY_TIMEOUT 120)

@@ -15,6 +15,57 @@ service Engine {
   rpc Crash(Empty) returns (Empty);
 }
 
+// What the coordinator asks of one shard: the same five questions the tracer asks a ledger.
+service ShardReader {
+  rpc FindPayment(PaymentQuery) returns (FoundPayment);
+  rpc OutflowsAfter(OutflowsAfterQuery) returns (Outflows);
+  rpc OutflowsInRange(OutflowsInRangeQuery) returns (Outflows);
+  rpc InflowStart(InflowStartQuery) returns (Money);
+  rpc BalanceAt(BalanceAtQuery) returns (Money);
+}
+
+message PaymentQuery {
+  uint64 id = 1;
+}
+message FoundPayment {
+  bool found = 1;
+  Payment pay = 2;
+}
+message OutflowsAfterQuery {
+  uint64 account = 1;
+  int64 after_ts = 2;
+  uint64 after_id = 3;
+  int64 as_of = 4;
+  uint32 limit = 5;
+  bool with_balance = 6;
+}
+message OutflowsInRangeQuery {
+  uint64 account = 1;
+  int64 lo = 2;
+  int64 hi = 3;
+  int64 as_of = 4;
+}
+message InflowStartQuery {
+  uint64 account = 1;
+  int64 ts = 2;
+  uint64 id = 3;
+}
+message BalanceAtQuery {
+  uint64 account = 1;
+  int64 as_of = 2;
+}
+message Outflow {
+  Payment pay = 1;
+  int64 balance_before = 2;
+  int64 cum_before = 3;
+}
+message Outflows {
+  repeated Outflow items = 1;
+}
+message Money {
+  int64 paise = 1;
+}
+
 message Empty {}
 
 message Payment {
