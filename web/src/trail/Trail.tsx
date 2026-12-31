@@ -1,0 +1,111 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import type { TraceResult } from '../engine/types.ts';
+import { MarkBar } from '../ui/MarkBar.tsx';
+import { layoutTrail, NODE_H, type TrailNode } from './layout.ts';
+import { Detail, spoken, titleOf } from './words.tsx';
+
+/** How long each layer takes to draw. */
+export const LAYER_MS = 350;
+
+export interface TrailProps {
+  result: TraceResult;
+  /** False before the report: everything is grey. */
+  marked: boolean;
+  /** Draw one layer at a time. */
+  animate?: boolean;
+}
+
+function useWidth<T extends HTMLElement>(fallback: number) {
+  const ref = useRef<T>(null);
+  const [width, setWidth] = useState(fallback);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const watch = new ResizeObserver(([entry]) => setWidth(entry.contentRect.width || fallback));
+    watch.observe(el);
+    return () => watch.disconnect();
+  }, [fallback]);
+  return { ref, width };
+}
+
+export function Trail({ result, marked, animate = false }: TrailProps) {
+  const { ref, width } = useWidth<HTMLDivElement>(800);
+  const layout = useMemo(() => layoutTrail(result, width), [result, width]);
+  const [active, setActive] = useState<string | null>(null);
+  const column = new Map(layout.nodes.map((n) => [n.id, n.column]));
+  const after = (layers: number) => (animate ? { animationDelay: `${Math.max(0, layers) * LAYER_MS}ms` } : undefined);
+
+  const box = (n: TrailNode) => (
+    <div
+      key={n.id}
+      className={animate ? 'trail-node draw-in' : 'trail-node'}
+      style={{ left: n.x, top: n.y, ...after(n.column - 1) }}
+      tabIndex={0}
+      role="group"
+      aria-label={spoken(n, marked)}
+      data-node={n.id}
+      onMouseEnter={() => setActive(n.id)}
+      onMouseLeave={() => setActive(null)}
+      onFocus={() => setActive(n.id)}
+      onBlur={() => setActive(null)}
+    >
+      <strong>{titleOf(n)}</strong>
+      <Detail node={n} marked={marked} />
+      {(n.kind === 'account' || n.kind === 'group') && (
+        <div style={after(n.column)} className={animate && marked ? 'markbar-grow' : undefined}>
+          <MarkBar stolen={marked ? n.stolen : 0} balance={n.balance} />
+        </div>
+      )}
+    </div>
+  );
+
+  return (
+    <div className="trail-scroll" ref={ref}>
+      {/* A little room around the edge for focus outlines. */}
+      <div className="trail" style={{ width: layout.width + 8, height: Math.max(NODE_H, layout.height) + 8, margin: 4 }}>
+        <svg width={layout.width} height={layout.height} aria-hidden="true">
+          {layout.edges.map((e) => (
+            <path
+              key={`${e.id}${animate ? '-draw' : ''}`}
+              d={e.path}
+              pathLength={1}
+              className={animate ? 'trail-line draw-in' : 'trail-line'}
+              style={after(column.get(e.to)! - 1)}
+              strokeWidth={marked ? e.width : 2}
+              data-edge={e.id}
+              data-stolen={marked ? 'true' : undefined}
+              data-dim={active !== null && e.from !== active && e.to !== active ? 'true' : undefined}
+            />
+          ))}
+        </svg>
+        {layout.nodes.map(box)}
+      </div>
+    </div>
+  );
+}
+
+/** On a narrow screen: the same trail as a list, indented by layer. */
+export function TrailList({ result, marked }: TrailProps) {
+  const { nodes } = useMemo(() => layoutTrail(result, 0), [result]);
+  return (
+    <ol aria-label="Trail, by layer">
+      {nodes.map((n) => (
+        <li
+          key={n.id}
+          data-node={n.id}
+          style={{ marginLeft: Math.min(n.column, 4) * 16 }}
+          className="section-tight"
+        >
+          <strong>{titleOf(n)}</strong>{' '}
+          <span className="small quiet">{n.kind === 'account' || n.kind === 'group' ? `layer ${n.column}` : ''}</span>
+          <div className="small">
+            <Detail node={n} marked={marked} />
+          </div>
+          {(n.kind === 'account' || n.kind === 'group') && (
+            <MarkBar stolen={marked ? n.stolen : 0} balance={n.balance} />
+          )}
+        </li>
+      ))}
+    </ol>
+  );
+}
