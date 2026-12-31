@@ -32,3 +32,12 @@ test-web:
 	npm run build -w web
 
 
+
+.PHONY: check
+
+# Everything CI runs. One after another, so the output stays readable.
+check:
+	$(MAKE) test-engine
+	$(MAKE) test-asan
+	$(MAKE) test-web
+	scripts/mark-checked.sh
