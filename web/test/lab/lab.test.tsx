@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { ServerBackend, type ServerStats } from '../../src/engine/server.ts';
@@ -8,7 +8,7 @@ import { RateChart } from '../../src/lab/RateChart.tsx';
 import { Lab, type LabProps } from '../../src/pages/Lab.tsx';
 
 class FakeEvents {
-  static last: FakeEvents;
+  static last: FakeEvents | undefined;
   closed = false;
   private listener: (e: { data: string }) => void = () => {};
   constructor(readonly url: string) {
@@ -43,7 +43,16 @@ const open = (props: LabProps) =>
       <Lab {...props} />
     </MemoryRouter>,
   );
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  FakeEvents.last = undefined;
+});
+// The page opens the stream in an effect, which can run after its first words are on screen.
+const stream = () =>
+  waitFor(() => {
+    expect(FakeEvents.last).toBeDefined();
+    return FakeEvents.last!;
+  });
 
 describe('without an engine', () => {
   test('the public site says how to run it, and asks for nothing', () => {
@@ -72,7 +81,7 @@ describe('with an engine', () => {
     const fetch = api();
     const view = open({ hasApi: true, hasVideo: false });
     expect(await screen.findByText('Waiting for the engine…')).toBeInTheDocument();
-    const events = FakeEvents.last;
+    const events = await stream();
     expect(events.url).toBe('/api/stats/stream');
     events.send(STATS);
     expect(screen.getByText('Payments saved').nextSibling).toHaveTextContent('1,000');
@@ -109,8 +118,7 @@ describe('with an engine', () => {
       ),
     );
     open({ hasApi: true, hasVideo: false });
-    await screen.findByText('Waiting for the engine…');
-    FakeEvents.last.send({ ...STATS, shards: [{ id: 0, state: 'ready', payments: 7 }] });
+    (await stream()).send({ ...STATS, shards: [{ id: 0, state: 'ready', payments: 7 }] });
     expect(screen.getByRole('table', { name: 'Shards' })).toHaveTextContent('Shard 0ready7');
     fireEvent.click(screen.getByRole('button', { name: 'Start traffic' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('That did not work: engine_down.');
@@ -120,9 +128,9 @@ describe('with an engine', () => {
 test('keeps showing the shards while one of them is away', async () => {
   api();
   open({ hasApi: true, hasVideo: false });
-  await screen.findByText('Waiting for the engine…');
-  FakeEvents.last.send({ ...STATS, shards: [{ id: 0, state: 'ready', payments: 7 }] });
-  FakeEvents.last.send({ ...STATS, state: 'recovering', shards: [{ id: 0, state: 'down', payments: 0 }] });
+  const events = await stream();
+  events.send({ ...STATS, shards: [{ id: 0, state: 'ready', payments: 7 }] });
+  events.send({ ...STATS, state: 'recovering', shards: [{ id: 0, state: 'down', payments: 0 }] });
   expect(screen.getByRole('table', { name: 'Shards' })).toHaveTextContent('Shard 0down0');
   expect(screen.getByText('The engine is recovering.')).toBeInTheDocument();
 });

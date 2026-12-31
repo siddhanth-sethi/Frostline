@@ -34,7 +34,11 @@ export function Demo({ createBackend }: { createBackend?: BackendFactory }) {
   const [params, setParams] = useSearchParams();
   const step = clamp(Number(params.get('step') ?? 1));
   const [rule, setRule] = useState<RuleName>('victims_first');
-  const [minutes, setMinutes] = useState(() => defaultMinutes(step));
+  // The slider's value, and the step it was set for: a new step starts from that step's default.
+  const [slider, setSlider] = useState(() => ({ step, minutes: defaultMinutes(step) }));
+  if (slider.step !== step) setSlider({ step, minutes: defaultMinutes(step) });
+  const minutes = slider.minutes;
+  const setMinutes = (next: number) => setSlider({ step, minutes: next });
   const [presenter, setPresenter] = useState(false);
   const [notes, setNotes] = useState(false);
   const [asTable, setAsTable] = useState(false);
@@ -56,7 +60,6 @@ export function Demo({ createBackend }: { createBackend?: BackendFactory }) {
       const to = clamp(next);
       if (to === heading.current) return;
       heading.current = to;
-      setMinutes(defaultMinutes(to));
       setParams(to === 1 ? {} : { step: String(to) }, { state: { own: true } });
     },
     [setParams],
@@ -65,9 +68,6 @@ export function Demo({ createBackend }: { createBackend?: BackendFactory }) {
     const to = heading.current + by;
     if (to >= 1 && to <= LAST_STEP) goTo(to);
   };
-  // The browser's own back and forward buttons change the step too.
-  useEffect(() => setMinutes(defaultMinutes(step)), [step]);
-
   useEffect(() => {
     document.documentElement.style.fontSize = presenter ? '125%' : '';
     return () => {

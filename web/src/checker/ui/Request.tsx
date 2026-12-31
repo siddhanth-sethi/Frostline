@@ -1,16 +1,16 @@
 // Step 4: the request, ready to edit, copy or print.
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Button } from '../../ui/Button.tsx';
 import { TextArea } from '../../ui/fields.tsx';
 
 export function Request({ draft }: { draft: string }) {
-  const [text, setText] = useState(draft);
-  const [copied, setCopied] = useState('');
-  // A new calculation or new details start the letter again.
-  useEffect(() => {
-    setText(draft);
-    setCopied('');
-  }, [draft]);
+  const [letter, setLetter] = useState({ draft, text: draft, copied: '' });
+  // A new calculation or new details start the letter again. Done while rendering, not in an
+  // effect, which could run after a quick click and wipe what it had just said.
+  if (letter.draft !== draft) setLetter({ draft, text: draft, copied: '' });
+  const { text, copied } = letter;
+  const setText = (next: string) => setLetter((old) => ({ ...old, text: next }));
+  const setCopied = (next: string) => setLetter((old) => ({ ...old, copied: next }));
 
   const copy = async () => {
     try {
