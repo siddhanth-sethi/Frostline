@@ -66,6 +66,7 @@ Status CoordinatorService::GetStats(grpc::ServerContext*, const api::Empty*, api
   }
   for (std::thread& t : asking) t.join();
 
+  // Ready only when every shard is: otherwise the totals below leave some of the ledger out.
   reply->set_state("ready");
   reply->set_started_ms(startedMs_);
   reply->set_last_trace_micros(lastTraceMicros_);
@@ -77,7 +78,10 @@ Status CoordinatorService::GetStats(grpc::ServerContext*, const api::Empty*, api
     api::ShardStats* s = reply->add_shards();
     s->set_id(uint32_t(i));
     s->set_state(up[i] ? each[i].state() : "down");
-    if (!up[i] || each[i].state() != "ready") continue;
+    if (!up[i] || each[i].state() != "ready") {
+      reply->set_state("recovering");
+      continue;
+    }
     s->set_payments(each[i].payments());
     payments += each[i].payments();
     accounts += each[i].accounts();

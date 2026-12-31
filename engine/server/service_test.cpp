@@ -314,6 +314,7 @@ TEST(Coordinator, AnswersLikeOneEngineAndNeverPartially) {
   EXPECT_EQ(stats.payments(), one.paymentCount());
   EXPECT_EQ(stats.state_hash(), hex(one.stateHash()));
   ASSERT_EQ(stats.shards_size(), 4);
+  EXPECT_EQ(stats.state(), "ready");
   EXPECT_TRUE(stats.recovery().verified());
   api::AccountQuery who;
   who.set_no(910'000);
@@ -338,6 +339,7 @@ TEST(Coordinator, AnswersLikeOneEngineAndNeverPartially) {
   api::Stats without;  // a fresh reply, as every real call gets
   ASSERT_TRUE(coordinator.GetStats(&context, &empty, &without).ok());
   ASSERT_EQ(without.shards_size(), 4);
+  EXPECT_EQ(without.state(), "recovering");  // the totals are not the whole ledger
   EXPECT_EQ(without.shards(int(victimShard)).state(), "down");
   EXPECT_LT(without.payments(), one.paymentCount());
 

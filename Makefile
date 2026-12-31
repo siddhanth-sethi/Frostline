@@ -46,6 +46,7 @@ check:
 	$(MAKE) fuzz
 	$(MAKE) mutate-engine
 	$(MAKE) crash-test
+	$(MAKE) cluster-test
 	$(MAKE) test-web
 	$(MAKE) test-api
 	$(MAKE) server-smoke
@@ -124,14 +125,24 @@ test-api:
 	npm run typecheck -w api
 	npm run coverage -w api
 
-.PHONY: up down server-smoke
+.PHONY: up up-cluster down server-smoke
 
 up:
 	docker compose up -d --build
 	@echo "http://localhost:8787  (lab: http://localhost:8787/lab)"
+
+up-cluster:
+	ENGINE_ADDR=coordinator:50051 docker compose --profile cluster up -d --build
+	@echo "http://localhost:8787  (four shards; lab: http://localhost:8787/lab)"
 
 down:
 	docker compose --profile cluster down
 
 server-smoke:
 	scripts/server-smoke.sh
+	scripts/server-smoke.sh cluster
+
+.PHONY: cluster-test
+
+cluster-test: engine-image
+	$(IN) scripts/cluster-test.sh

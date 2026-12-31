@@ -117,6 +117,16 @@ describe('with an engine', () => {
   });
 });
 
+test('keeps showing the shards while one of them is away', async () => {
+  api();
+  open({ hasApi: true, hasVideo: false });
+  await screen.findByText('Waiting for the engine…');
+  FakeEvents.last.send({ ...STATS, shards: [{ id: 0, state: 'ready', payments: 7 }] });
+  FakeEvents.last.send({ ...STATS, state: 'recovering', shards: [{ id: 0, state: 'down', payments: 0 }] });
+  expect(screen.getByRole('table', { name: 'Shards' })).toHaveTextContent('Shard 0down0');
+  expect(screen.getByText('The engine is recovering.')).toBeInTheDocument();
+});
+
 describe('ServerBackend', () => {
   test('speaks the API of SERVER S5', async () => {
     const calls: [string, string][] = [];
@@ -168,4 +178,14 @@ test('a restart nobody saw is still recognised by its new start time', () => {
     crash: null,
     lines: ['Recovering', 'Back in 0.9 s. 10 payments. Hash matches.'],
   });
+});
+
+// In a cluster the button kills only the coordinator. No shard replays a log, so the count
+// to compare is what is held now, not what was just recovered.
+test('a coordinator restart with every payment still held is a match', () => {
+  const crash = { at: 0, payments: 40_000, startedMs: 1, seenDown: true };
+  const recovery = { payments: 0, millis: 0, tornBytes: 0, verified: true };
+  expect(follow(crash, { state: 'ready', startedMs: 2, payments: 40_059, recovery }, 1600).lines).toEqual([
+    'Back in 1.6 s. 40,059 payments. Hash matches.',
+  ]);
 });

@@ -47,10 +47,12 @@ await post('/api/sim/stop');
 const before = await get('/api/stats');
 
 check((await post('/api/demo/crash')).status === 202, 'the crash is accepted');
+// A new start time means it really did go down and come back.
 const after = await until('recovery', async () => {
   const s = await get('/api/stats');
-  return s.state === 'ready' && s.recovery.payments > 0 && s;
+  return s.state === 'ready' && s.startedMs !== before.startedMs && s;
 });
+if (before.shards.length) check(after.shards.every((s) => s.state === 'ready'), `all ${after.shards.length} shards are ready`);
 check(after.payments === before.payments && after.stateHash === before.stateHash, `all ${after.payments} payments are back`);
 check(after.recovery.verified, 'the rebuilt ledger matches the log');
 

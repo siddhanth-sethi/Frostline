@@ -54,7 +54,8 @@ function Live({ backend }: { backend: ServerBackend }) {
     () =>
       backend.onStats((s) => {
         const up = s.state === 'ready';
-        setStats(up ? s : (old) => old && { ...old, state: s.state });
+        // A cluster with a shard away still reports each shard, so show what it says.
+        setStats(up || s.shards?.length ? s : (old) => old && { ...old, state: s.state });
         if (up) last.current = s;
         setRates((r) => [...r, up ? s.perSecond : 0].slice(-KEEP));
         if (!crash.current) return;

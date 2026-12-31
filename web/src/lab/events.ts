@@ -20,9 +20,10 @@ export function follow(crash: Crash, stats: Pick<ServerStats, 'state' | 'payment
   // engine was back before anyone saw it gone.
   if (stats.startedMs === crash.startedMs) return { crash, lines: [] };
   const seconds = ((now - crash.at) / 1000).toFixed(1);
-  const back = stats.recovery?.payments ?? stats.payments;
-  const match = stats.recovery?.verified && back >= crash.payments ? 'Hash matches.' : 'Hash does NOT match.';
-  const lines = [`Back in ${seconds} s. ${count(back)} payments. ${match}`];
+  // What it holds now: everything saved before must still be there, and whatever was replayed
+  // from the log must have matched it.
+  const match = stats.recovery?.verified && stats.payments >= crash.payments ? 'Hash matches.' : 'Hash does NOT match.';
+  const lines = [`Back in ${seconds} s. ${count(stats.payments)} payments. ${match}`];
   return { crash: null, lines: crash.seenDown ? lines : ['Recovering', ...lines] };
 }
 

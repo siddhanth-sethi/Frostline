@@ -7,6 +7,33 @@ services:
     restart: always
     volumes: [engine-data:/data]
 
+  # `make up-cluster`: four shards and a coordinator, which the API then talks to.
+  shard-0: &shard
+    image: frostline-engine
+    profiles: [cluster]
+    restart: always
+    command: [frostline-engine, --role, shard, --shard-id, '0', --shards, '4', --data, /data]
+    volumes: [shard-0-data:/data]
+  shard-1:
+    <<: *shard
+    command: [frostline-engine, --role, shard, --shard-id, '1', --shards, '4', --data, /data]
+    volumes: [shard-1-data:/data]
+  shard-2:
+    <<: *shard
+    command: [frostline-engine, --role, shard, --shard-id, '2', --shards, '4', --data, /data]
+    volumes: [shard-2-data:/data]
+  shard-3:
+    <<: *shard
+    command: [frostline-engine, --role, shard, --shard-id, '3', --shards, '4', --data, /data]
+    volumes: [shard-3-data:/data]
+
+  coordinator:
+    image: frostline-engine
+    profiles: [cluster]
+    restart: always
+    command: [frostline-engine, --role, coordinator, --peers, 'shard-0:50051,shard-1:50051,shard-2:50051,shard-3:50051', --demo]
+    depends_on: [shard-0, shard-1, shard-2, shard-3]
+
   api:
     build: { context: ., dockerfile: docker/api.Dockerfile }
     image: frostline-api
@@ -18,3 +45,7 @@ services:
 
 volumes:
   engine-data:
+  shard-0-data:
+  shard-1-data:
+  shard-2-data:
+  shard-3-data:
