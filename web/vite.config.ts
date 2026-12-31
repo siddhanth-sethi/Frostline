@@ -4,6 +4,7 @@ import react from '@vitejs/plugin-react';
 import { copyFileSync, existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
+import { offline } from './sw-plugin.ts';
 
 // The one content security policy for the site: nothing from anywhere else.
 export const CSP =
@@ -30,7 +31,7 @@ function sitePolicy(): Plugin {
 export default defineConfig(({ command, isPreview }) => ({
   // GitHub Pages serves the site under /frostline/. The server edition sets VITE_BASE=/.
   base: process.env.VITE_BASE ?? (command === 'build' || isPreview ? '/frostline/' : '/'),
-  plugins: [react(), tailwindcss(), sitePolicy()],
+  plugins: [react(), tailwindcss(), sitePolicy(), offline()],
   // Asking for a file that isn't there would log an error, so the page is told at build time.
   define: { __HAS_BENCHMARKS__: JSON.stringify(existsSync(resolve(import.meta.dirname, 'public/benchmarks.json'))) },
   worker: { format: 'es' },

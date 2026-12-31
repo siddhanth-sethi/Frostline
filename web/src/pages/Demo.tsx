@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { Panel } from '../demo/Panel.tsx';
 import { LAST_STEP, MAX_MINUTES, questionFor, STEPS } from '../demo/script.ts';
@@ -43,15 +43,25 @@ export function Demo({ createBackend }: { createBackend?: BackendFactory }) {
   const question = questionFor(step, rule, minutes);
   const { stats, story, result, fresh, failed, retry } = useDemoEngine(createBackend, question);
 
+  // Where we are heading. Keys can arrive faster than the page redraws.
+  const heading = useRef(step);
+  useEffect(() => {
+    heading.current = step;
+  }, [step]);
   const goTo = useCallback(
     (next: number) => {
       const to = clamp(next);
-      if (to === step) return;
+      if (to === heading.current) return;
+      heading.current = to;
       setMinutes(defaultMinutes(to));
       setParams(to === 1 ? {} : { step: String(to) });
     },
-    [step, setParams],
+    [setParams],
   );
+  const move = (by: number) => {
+    const to = heading.current + by;
+    if (to >= 1 && to <= LAST_STEP) goTo(to);
+  };
   // The browser's own back and forward buttons change the step too.
   useEffect(() => setMinutes(defaultMinutes(step)), [step]);
 
@@ -68,8 +78,8 @@ export function Demo({ createBackend }: { createBackend?: BackendFactory }) {
     goTo(1);
   };
   useShortcuts({
-    next: () => goTo(step + 1),
-    back: () => goTo(step - 1),
+    next: () => move(1),
+    back: () => move(-1),
     rule: setRule,
     restart,
     presenter: () => setPresenter((on) => !on),
@@ -148,8 +158,8 @@ export function Demo({ createBackend }: { createBackend?: BackendFactory }) {
           title={at.title}
           caption={caption}
           nextLabel={step === 4 ? 'Report the fraud' : undefined}
-          onBack={() => goTo(step - 1)}
-          onNext={() => goTo(step + 1)}
+          onBack={() => move(-1)}
+          onNext={() => move(1)}
         />
         <p className="small quiet no-print">
           Keys: right arrow or space for next, left for back, 1 to 3 for the rule, R restart, P presenter view, N notes.

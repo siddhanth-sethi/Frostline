@@ -1,0 +1,29 @@
+// Every page at phone and desktop widths, and at 200% zoom: nothing spills sideways.
+import { expect, PAGES, settled, test } from './support';
+
+const SIZES = [
+  { name: '390px wide', viewport: { width: 390, height: 844 } },
+  { name: '1440px wide', viewport: { width: 1440, height: 900 } },
+  // At 200% zoom a 1440 by 900 window has half as many CSS pixels.
+  { name: '200% zoom', viewport: { width: 720, height: 450 } },
+];
+
+for (const size of SIZES) {
+  test.describe(size.name, () => {
+    test.use({ viewport: size.viewport });
+    for (const path of [...PAGES, 'demo?step=8']) {
+      test(`/${path} does not scroll sideways`, async ({ page }) => {
+        await page.goto(path);
+        await settled(page, path);
+        const wide = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+        expect(wide).toBeLessThanOrEqual(0);
+      });
+    }
+  });
+}
+
+test('on a phone the trail is a list by layer', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('demo?step=6');
+  await expect(page.getByRole('list', { name: 'Trail, by layer' })).toContainText('Wholesaler layer 3Hold ₹900');
+});

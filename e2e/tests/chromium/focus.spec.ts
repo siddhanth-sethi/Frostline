@@ -1,0 +1,29 @@
+// Focus is always visible and moves in page order. Chromium only, because Safari's Tab key
+// skips links unless the person turns that on.
+import { atStep, expect, PAGES, settled, test } from '../support';
+
+for (const path of [...PAGES, 'demo?step=6']) {
+  test(`/${path}: Tab visits everything in order, each with a visible outline`, async ({ page }) => {
+    await page.goto(path);
+    await settled(page, path);
+    if (path.includes('step=')) await atStep(page, 6);
+    const expected = await page.evaluate(() => {
+      const all = [...document.querySelectorAll<HTMLElement>('a[href], button:not(:disabled), input, select, textarea, [tabindex="0"]')]
+        .filter((el) => el.offsetParent !== null || el.getClientRects().length > 0);
+      all.forEach((el, i) => (el.dataset.order = String(i)));
+      return all.length;
+    });
+    const seen: string[] = [];
+    for (let i = 0; i < expected; i++) {
+      await page.keyboard.press('Tab');
+      const at = await page.evaluate(() => {
+        const el = document.activeElement as HTMLElement;
+        const s = getComputedStyle(el);
+        return { order: el.dataset.order ?? el.tagName, outline: s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) >= 2 };
+      });
+      expect(at.outline, `outline on element ${at.order}`).toBe(true);
+      seen.push(at.order);
+    }
+    expect(seen).toEqual(Array.from({ length: expected }, (_, i) => String(i)));
+  });
+}

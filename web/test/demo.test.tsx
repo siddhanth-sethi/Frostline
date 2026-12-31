@@ -106,6 +106,19 @@ describe('the guided demo', () => {
     await says(/made-up accounts/);
   });
 
+  test('loses no key press when they arrive faster than the page redraws', async () => {
+    open('/demo');
+    await says(/made-up accounts/);
+    act(() => {
+      for (let i = 0; i < 5; i++) fireEvent.keyDown(document.body, { key: 'ArrowRight' });
+    });
+    await says(/locks ₹30,000/);
+    act(() => {
+      for (let i = 0; i < 9; i++) fireEvent.keyDown(document.body, { key: 'ArrowLeft' });
+    });
+    await says(/made-up accounts/);
+  });
+
   test('shows the list on a narrow screen', async () => {
     vi.stubGlobal('matchMedia', (query: string) => ({
       matches: query.includes('759'),
