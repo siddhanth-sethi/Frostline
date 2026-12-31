@@ -4,7 +4,7 @@ IN := scripts/in-docker.sh
 .PHONY: setup engine-image test-engine test-asan test-tsan clean
 
 setup: engine-image
-	@if [ -f package.json ]; then npm ci; fi
+	@if [ -f package.json ]; then npm ci && npx playwright install chromium firefox webkit; fi
 
 engine-image:
 	docker build --quiet --target dev -t frostline-engine-dev -f docker/engine.Dockerfile docker
