@@ -1,6 +1,9 @@
+import { lazy, Suspense } from 'react';
 import { BrowserRouter, Route, Routes } from 'react-router';
 import { Home } from './pages/Home.tsx';
 import { Proof } from './pages/Proof.tsx';
+
+const Styleguide = import.meta.env.DEV ? lazy(() => import('./pages/Styleguide.tsx')) : null;
 
 export function App() {
   return (
@@ -8,6 +11,16 @@ export function App() {
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/proof" element={<Proof />} />
+        {Styleguide && (
+          <Route
+            path="/styleguide"
+            element={
+              <Suspense>
+                <Styleguide />
+              </Suspense>
+            }
+          />
+        )}
         <Route path="*" element={<Home />} />
       </Routes>
     </BrowserRouter>

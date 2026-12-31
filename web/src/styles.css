@@ -1,1 +1,368 @@
-@import "tailwindcss";
+@import 'tailwindcss';
+@import '@fontsource-variable/anek-latin/wght.css';
+@import '@fontsource/ibm-plex-sans/latin-400.css';
+@import '@fontsource/ibm-plex-sans/latin-ext-400.css'; /* holds the rupee sign */
+@import '@fontsource/ibm-plex-sans/latin-500.css';
+@import '@fontsource/ibm-plex-sans/latin-ext-500.css';
+@import '@fontsource/ibm-plex-sans/latin-600.css';
+@import '@fontsource/ibm-plex-sans/latin-ext-600.css';
+
+/* Black ink on white paper, ruled like a passbook. Blue means stolen money and nothing else:
+   the only rules that use --color-mark are the ones for [data-stolen='true']. */
+@theme {
+  --color-*: initial;
+  --color-paper: #ffffff;
+  --color-ink: #000000;
+  --color-mark: #1433ff;
+  --color-mark-wash: #e8ecff;
+  --color-rule: #d9d9d9;
+  --color-quiet: #595959;
+  --font-sans: 'IBM Plex Sans', system-ui, sans-serif;
+  --font-heading: 'Anek Latin Variable', 'IBM Plex Sans', system-ui, sans-serif;
+}
+
+@layer base {
+  :root {
+    color-scheme: light;
+    accent-color: var(--color-ink);
+  }
+  body {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 1.0625rem;
+    line-height: 1.6875rem;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-heading);
+    font-weight: 650;
+  }
+  h1 {
+    font-size: 2.25rem;
+    line-height: 2.625rem;
+  }
+  h2 {
+    font-size: 1.5rem;
+    line-height: 1.875rem;
+  }
+  h3 {
+    font-size: 1.0625rem;
+    line-height: 1.6875rem;
+  }
+  p {
+    max-width: 72ch;
+  }
+  a {
+    color: var(--color-ink);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  ::placeholder {
+    color: var(--color-quiet);
+    opacity: 1;
+  }
+  ::selection {
+    background: var(--color-ink);
+    color: var(--color-paper);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  /* Layout: left-aligned, 1200px, rules between sections rather than boxes. */
+  .page {
+    max-width: 1200px;
+    padding: 24px;
+  }
+  .section {
+    border-top: 1px solid var(--color-rule);
+    margin-top: 40px;
+    padding-top: 24px;
+  }
+  .stack > * + * {
+    margin-top: 16px;
+  }
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+  }
+  .small {
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+  }
+  .quiet {
+    color: var(--color-quiet);
+  }
+  .display {
+    font-size: 3.5rem;
+    line-height: 3.75rem;
+  }
+  .big-amount {
+    font-size: 2.5rem;
+    line-height: 2.75rem;
+    font-weight: 600;
+  }
+  .amount {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .sr-note {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* Blue: stolen money only. */
+  .amount[data-stolen='true'],
+  .stolen-word[data-stolen='true'] {
+    color: var(--color-mark);
+  }
+  tr[data-stolen='true'],
+  li[data-stolen='true'] {
+    background: var(--color-mark-wash);
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid var(--color-ink);
+    border-radius: 2px;
+    font-weight: 500;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .btn-primary {
+    background: var(--color-ink);
+    color: var(--color-paper);
+  }
+  .btn-secondary {
+    background: var(--color-paper);
+    color: var(--color-ink);
+  }
+  .btn-primary:hover:not(:disabled) {
+    background: var(--color-paper);
+    color: var(--color-ink);
+  }
+  .btn-secondary:hover:not(:disabled),
+  .btn[aria-pressed='true'] {
+    background: var(--color-ink);
+    color: var(--color-paper);
+  }
+  .btn:disabled {
+    cursor: default;
+    border-color: var(--color-rule);
+    background: var(--color-paper);
+    color: var(--color-quiet);
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .field-control {
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid var(--color-ink);
+    border-radius: 2px;
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font: inherit;
+  }
+  textarea.field-control {
+    padding: 12px;
+  }
+  .field-error {
+    border-left: 3px solid var(--color-ink);
+    padding-left: 8px;
+    font-size: 0.875rem;
+  }
+
+  .notice {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    border-left: 3px solid var(--color-ink);
+    padding: 8px 12px;
+  }
+
+  .markbar {
+    height: 8px;
+    width: 100%;
+    background: var(--color-rule);
+  }
+  .markbar-fill[data-stolen='true'] {
+    height: 8px;
+    min-width: 3px;
+    background: var(--color-mark);
+  }
+
+  .table-wrap {
+    overflow: auto;
+    max-height: 28rem;
+  }
+  .ledger {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+  }
+  .ledger th,
+  .ledger td {
+    padding: 8px 12px 8px 0;
+    border-bottom: 1px solid var(--color-rule);
+    vertical-align: top;
+  }
+  .ledger thead th {
+    position: sticky;
+    top: 0;
+    background: var(--color-paper);
+    border-bottom: 1px solid var(--color-ink);
+    font-weight: 600;
+    font-size: 0.875rem;
+  }
+  .ledger .num {
+    text-align: right;
+  }
+
+  .stepbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    border-top: 1px solid var(--color-ink);
+    padding: 16px 0;
+  }
+
+  /* The trail: lines are drawn first, account boxes sit on top. */
+  .trail-scroll {
+    overflow: auto;
+  }
+  .trail {
+    position: relative;
+  }
+  .trail svg {
+    position: absolute;
+    inset: 0;
+    overflow: visible;
+  }
+  .trail-line {
+    fill: none;
+    stroke: var(--color-rule);
+    transition: opacity 120ms;
+  }
+  .trail-line[data-stolen='true'] {
+    stroke: var(--color-mark);
+  }
+  .trail-line[data-dim='true'] {
+    opacity: 0.2;
+  }
+  .trail-node {
+    position: absolute;
+    width: 176px;
+    height: 68px;
+    padding: 4px 8px;
+    border: 1px solid var(--color-ink);
+    background: var(--color-paper);
+    font-size: 0.75rem;
+    line-height: 1.05rem;
+    overflow: hidden;
+  }
+  .trail-node strong {
+    display: block;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .trail-node .markbar {
+    margin-top: 4px;
+  }
+  .draw-in {
+    animation: appear 350ms ease-out both;
+  }
+  path.draw-in {
+    stroke-dasharray: 1;
+    animation: draw 350ms ease-out both;
+  }
+  @keyframes draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes appear {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  .markbar-grow {
+    animation: grow 350ms ease-out both;
+    transform-origin: left;
+  }
+  @keyframes grow {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+
+  .highlight {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 8px;
+  }
+}
+
+/* Motion only when the person acts, and never for those who ask for none. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+@media (max-width: 759px) {
+  .page {
+    padding: 16px;
+  }
+  .display {
+    font-size: 2.25rem;
+    line-height: 2.5rem;
+  }
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 18mm;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-only {
+    display: block !important;
+  }
+}

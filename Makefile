@@ -76,3 +76,11 @@ wasm:
 
 parity: engine-image
 	$(IN) scripts/parity.sh
+
+.PHONY: e2e e2e-all
+
+e2e:
+	npm run test -w e2e -- --project=chromium
+
+e2e-all:
+	npm run test -w e2e
