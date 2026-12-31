@@ -4,7 +4,7 @@ set -euo pipefail
 SECONDS_EACH=${1:-30}
 BUILD=${BUILD_ROOT:-/build}/fuzz
 cmake -S engine -B "$BUILD" -G Ninja -DCMAKE_CXX_COMPILER=clang++ -DFROST_FUZZ=ON >/dev/null
-TARGETS="trace_fuzz"
+TARGETS="trace_fuzz wal_fuzz"
 for target in $TARGETS; do
   cmake --build "$BUILD" --target "$target"
   mkdir -p "$BUILD/corpus/$target"

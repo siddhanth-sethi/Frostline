@@ -37,7 +37,8 @@ include(GoogleTest)
 
 set(FROST_INCLUDES ${CMAKE_CURRENT_SOURCE_DIR}/include)
 
-add_library(frost_core STATIC src/ledger.cpp src/trace.cpp src/scenarios.cpp src/json.cpp src/sim.cpp)
+add_library(frost_core STATIC src/ledger.cpp src/trace.cpp src/scenarios.cpp src/json.cpp src/sim.cpp
+  src/crc32c.cpp src/disk_posix.cpp src/wal.cpp)
 target_include_directories(frost_core PUBLIC ${FROST_INCLUDES})
 target_include_directories(frost_core SYSTEM PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/third_party)
 target_link_libraries(frost_core PUBLIC Threads::Threads)
@@ -60,4 +61,9 @@ if(FROST_FUZZ)
   target_include_directories(trace_fuzz PRIVATE tests)
   target_link_libraries(trace_fuzz PRIVATE frost_core)
   target_link_options(trace_fuzz PRIVATE -fsanitize=fuzzer)
+
+  add_executable(wal_fuzz fuzz/wal_fuzz.cpp)
+  target_include_directories(wal_fuzz PRIVATE tests)
+  target_link_libraries(wal_fuzz PRIVATE frost_core)
+  target_link_options(wal_fuzz PRIVATE -fsanitize=fuzzer)
 endif()
