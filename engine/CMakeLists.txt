@@ -32,10 +32,13 @@ include(GoogleTest)
 
 set(FROST_INCLUDES ${CMAKE_CURRENT_SOURCE_DIR}/include)
 
-add_library(frost_core STATIC src/ledger.cpp src/trace.cpp src/scenarios.cpp)
+add_library(frost_core STATIC src/ledger.cpp src/trace.cpp src/scenarios.cpp src/json.cpp)
 target_include_directories(frost_core PUBLIC ${FROST_INCLUDES})
 target_include_directories(frost_core SYSTEM PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/third_party)
 target_link_libraries(frost_core PUBLIC Threads::Threads)
+
+add_executable(frostline-cli tools/cli.cpp)
+target_link_libraries(frostline-cli PRIVATE frost_core)
 
 file(GLOB TEST_SOURCES CONFIGURE_DEPENDS tests/*.cpp)
 add_executable(engine_tests ${TEST_SOURCES})
