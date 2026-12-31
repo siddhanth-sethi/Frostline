@@ -22,10 +22,10 @@ const std::vector<Rule> kAllRules = {Rule::VictimsFirst, Rule::OldestFirst, Rule
 
 }  // namespace
 
-TEST(Trace, OfficialExample1) { test::expectOfficialExample1(fastTrace, kWalkRules); }
-TEST(Trace, OfficialExample2) { test::expectOfficialExample2(fastTrace, kWalkRules); }
-TEST(Trace, AshaStory) { test::expectAshaStory(fastTrace, kWalkRules); }
-TEST(Trace, SmallStories) { test::expectStories(fastTrace, kWalkRules); }
+TEST(Trace, OfficialExample1) { test::expectOfficialExample1(fastTrace); }
+TEST(Trace, OfficialExample2) { test::expectOfficialExample2(fastTrace); }
+TEST(Trace, AshaStory) { test::expectAshaStory(fastTrace); }
+TEST(Trace, SmallStories) { test::expectStories(fastTrace, kAllRules); }
 TEST(SlowChecker, SmallStories) { test::expectStories(test::slowTrace, kAllRules); }
 
 // Story 17: stopping early leaves the money where it got to, and the totals still add up.
@@ -33,7 +33,7 @@ TEST(Trace, StopsAtTheEventLimitAndStillAddsUp) {
   test::Story s;
   s.scam(test::kV, 1000, 100);
   for (AcctNo a = 1000; a < 1999; ++a) s.pay(a, a + 1, 100);
-  for (Rule rule : kWalkRules) {
+  for (Rule rule : kAllRules) {
     Ledger ledger;
     for (const Payment& p : s.pays) ledger.add(p);
     const TraceResult r = trace(ledger, {rule, s.reports, kNoAsOf, 1});
@@ -65,7 +65,7 @@ TEST(Trace, AReportLaterThanAsOfFollowsNothing) {
   Ledger ledger;
   ledger.add({1, 10, 20, 500, 100});
   ledger.add({2, 11, 20, 700, 900});
-  for (Rule rule : kWalkRules) {
+  for (Rule rule : kAllRules) {
     const TraceResult r = trace(ledger, {rule, {1, 2}, 500});
     ASSERT_EQ(r.error, "");
     EXPECT_EQ(r.followed, (std::vector<Paise>{500, 0}));
@@ -87,5 +87,43 @@ TEST(Trace, ListsItsAnswerInAFixedOrder) {
   EXPECT_EQ(order, (std::vector<AcctNo>{100, 200, 250, 300}));
   for (size_t i = 1; i < r.payments.size(); ++i) {
     EXPECT_LT(keyOf(r.payments[i - 1].pay), keyOf(r.payments[i].pay));
+  }
+}
+
+// Money an earlier victim's trail already carries into a reported payment stays theirs, even
+// when it arrives in more than one piece.
+TEST(Trace, OldestFirstSharesAReportedPaymentBetweenItsVictims) {
+  test::Story s;
+  s.scam(test::kV, 100, 40);
+  s.has(100, 10);
+  s.scam(test::kV2, 100, 30);
+  s.reports.push_back(s.pay(100, 200, 80));
+  const TraceResult r = fastTrace(s.pays, {Rule::OldestFirst, s.reports});
+  EXPECT_EQ(r.followed, test::paise({40, 30, 10}));
+  EXPECT_EQ(test::holds(r, 200), test::paise({40, 30, 10}));
+}
+
+// The limit can fall in the middle of an oldest_first walk; nothing is lost or counted twice.
+TEST(Trace, OldestFirstKeepsQueuedMoneyWhenItStopsEarly) {
+  test::Story s;
+  s.scam(test::kV, 100, 90);
+  s.scam(test::kV2, 101, 60);
+  s.pay(100, 200, 30);
+  s.pay(100, 201, 30);
+  s.pay(100, kCash, 30);
+  s.pay(101, 200, 60);
+  // The whole walk is 7 steps: 2 reports, then ranges at accounts 100, 200, 201, 101 and 200.
+  for (uint64_t limit = 0; limit <= 9; ++limit) {
+    Ledger ledger;
+    for (const Payment& p : s.pays) ledger.add(p);
+    const TraceResult r = trace(ledger, {Rule::OldestFirst, s.reports, kNoAsOf, limit});
+    SCOPED_TRACE(limit);
+    for (size_t v = 0; v < 2; ++v) {
+      Paise held = 0;
+      for (const TracedAccount& a : r.accounts) held += a.byReport[v];
+      EXPECT_EQ(held + r.withdrawn[v], r.followed[v]);
+    }
+    EXPECT_LE(r.events, limit);
+    EXPECT_EQ(r.truncated, limit < 7);
   }
 }

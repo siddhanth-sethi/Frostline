@@ -217,6 +217,143 @@ class Walk {
   std::vector<Outflow> buffer_;
 };
 
+// ---- oldest_first: follow ranges ----
+
+// Each account has a money line. Every incoming payment owns the range
+// [total in before it, that + amount); every outgoing payment uses up the range
+// [total out before it, that + amount). Where they overlap, the payment carried that money.
+using Range = std::pair<Paise, Paise>;  // [first, second)
+
+struct Item {
+  AcctNo acct;
+  Paise lo, hi;
+  uint32_t layer;
+  Key from;  // the payment that brought this money; only later payments can carry it
+};
+
+class Ranges {
+ public:
+  Ranges(LedgerReader& ledger, const TraceRequest& req, std::vector<Report> reports)
+      : ledger_(ledger), req_(req), reports_(std::move(reports)), result_(reports_.size()) {
+    std::sort(reports_.begin(), reports_.end(),
+              [](const Report& a, const Report& b) { return keyOf(a.pay) < keyOf(b.pay); });
+    for (const Report& r : reports_) isReport_[r.pay.id] = true;
+  }
+
+  TraceResult run() {
+    for (const Report& r : reports_) {
+      if (r.pay.ts > req_.asOf) continue;
+      if (result_.out.truncated || events_ == req_.maxEvents) {
+        result_.out.truncated = true;
+        break;
+      }
+      ++events_;
+      start(r);
+      drain(r.index);
+    }
+    result_.out.events = events_;
+    return result_.finish(ledger_, req_.asOf);
+  }
+
+ private:
+  // Queues the part of a reported payment that no earlier victim's trail already covers.
+  void start(const Report& r) {
+    const Payment& p = r.pay;
+    const Paise at = isSink(p.to) ? 0 : ledger_.inflowStart(p.to, keyOf(p));
+    const std::vector<Range> free = unclaimed(p.id, {at, at + p.amount});
+    Paise size = 0;
+    for (const Range& f : free) size += f.second - f.first;
+    result_.out.followed[r.index] = size;
+    if (size == 0) return;
+    record(p, r.index, size);
+    if (isSink(p.to)) {
+      result_.out.withdrawn[r.index] += size;
+      return;
+    }
+    for (const Range& f : free) queue_.push_back({p.to, f.first, f.second, 1, keyOf(p)});
+  }
+
+  void drain(size_t v) {
+    while (!queue_.empty()) {
+      if (events_ == req_.maxEvents) {
+        // Stop here: what is still queued stays where it is.
+        result_.out.truncated = true;
+        for (const Item& it : queue_) keep(it, v, it.hi - it.lo);
+        queue_.clear();
+        return;
+      }
+      ++events_;
+      const Item it = queue_.front();
+      queue_.pop_front();
+
+      Paise moved = 0;
+      ledger_.outflowsInRange(it.acct, it.lo, it.hi, req_.asOf, buffer_);
+      for (const Outflow& o : buffer_) {
+        const Paise a = std::max(it.lo, o.cumBefore);
+        const Paise b = std::min(it.hi, o.cumBefore + o.pay.amount);
+        // An account that overspent could seem to pay out money before receiving it.
+        if (b <= a || !(it.from < keyOf(o.pay))) continue;
+        moved += b - a;
+        record(o.pay, v, b - a);
+        const Paise base = isSink(o.pay.to) ? 0 : ledger_.inflowStart(o.pay.to, keyOf(o.pay));
+        const Paise from = base + (a - o.cumBefore);
+        if (isReport_.contains(o.pay.id)) claimed_[o.pay.id].push_back({from, from + (b - a)});
+        if (isSink(o.pay.to)) {
+          result_.out.withdrawn[v] += b - a;
+        } else {
+          queue_.push_back({o.pay.to, from, from + (b - a), it.layer + 1, keyOf(o.pay)});
+        }
+      }
+      keep(it, v, it.hi - it.lo - moved);
+    }
+  }
+
+  // Notes that an account received a range, and how much of it is still there.
+  void keep(const Item& it, size_t v, Paise held) {
+    const auto [at, added] = accountAt_.try_emplace(it.acct, result_.out.accounts.size());
+    if (added) {
+      result_.out.accounts.push_back({it.acct, it.layer, 0, 0, 0, Taint(reports_.size(), 0)});
+    }
+    TracedAccount& a = result_.out.accounts[at->second];
+    a.layer = std::min(a.layer, it.layer);
+    a.received += it.hi - it.lo;
+    a.byReport[v] += held;
+    a.stolen += held;
+  }
+
+  void record(const Payment& p, size_t v, Paise amount) {
+    Taint moved(reports_.size(), 0);
+    moved[v] = amount;
+    result_.record(p, moved);
+  }
+
+  std::vector<Range> unclaimed(PayId id, Range whole) const {
+    const auto found = claimed_.find(id);
+    if (found == claimed_.end()) return {whole};
+    std::vector<Range> taken = found->second;
+    std::sort(taken.begin(), taken.end());
+    std::vector<Range> free;
+    Paise at = whole.first;
+    for (const Range& t : taken) {
+      if (t.first > at) free.push_back({at, std::min(t.first, whole.second)});
+      at = std::max(at, t.second);
+    }
+    if (at < whole.second) free.push_back({at, whole.second});
+    return free;
+  }
+
+  LedgerReader& ledger_;
+  const TraceRequest& req_;
+  std::vector<Report> reports_;  // in key order; index is the place in the request
+  Result result_;
+  std::deque<Item> queue_;  // first in, first out
+  ankerl::unordered_dense::map<AcctNo, size_t> accountAt_;
+  ankerl::unordered_dense::map<PayId, bool> isReport_;
+  ankerl::unordered_dense::map<PayId, std::vector<Range>> claimed_;
+  std::vector<Outflow> buffer_;
+  uint64_t events_ = 0;
+};
+
 }  // namespace
 
 std::vector<Paise> splitProportional(std::span<const Paise> parts, Paise take) {
@@ -276,6 +413,7 @@ TraceResult trace(LedgerReader& ledger, const TraceRequest& req) {
     if (!ledger.findPayment(req.reports[i], p)) return fail("unknown_payment");
     reports.push_back({p, i});
   }
+  if (req.rule == Rule::OldestFirst) return Ranges(ledger, req, std::move(reports)).run();
   return Walk(ledger, req, reports).run();
 }
 
