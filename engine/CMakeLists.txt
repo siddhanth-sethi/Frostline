@@ -32,9 +32,12 @@ include(GoogleTest)
 
 set(FROST_INCLUDES ${CMAKE_CURRENT_SOURCE_DIR}/include)
 
+add_library(frost_core STATIC src/ledger.cpp)
+target_include_directories(frost_core PUBLIC ${FROST_INCLUDES})
+target_include_directories(frost_core SYSTEM PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/third_party)
+target_link_libraries(frost_core PUBLIC Threads::Threads)
+
 file(GLOB TEST_SOURCES CONFIGURE_DEPENDS tests/*.cpp)
 add_executable(engine_tests ${TEST_SOURCES})
-target_include_directories(engine_tests PRIVATE ${FROST_INCLUDES})
-target_include_directories(engine_tests SYSTEM PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/third_party)
-target_link_libraries(engine_tests PRIVATE GTest::gtest_main Threads::Threads)
+target_link_libraries(engine_tests PRIVATE frost_core GTest::gtest_main)
 gtest_discover_tests(engine_tests DISCOVERY_TIMEOUT 120)
