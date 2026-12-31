@@ -19,7 +19,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        kind: [gcc, clang]
+        kind: [gcc, clang, asan]
     steps:
       - uses: actions/checkout@v7
       - run: make engine-image
