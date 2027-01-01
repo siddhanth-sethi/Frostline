@@ -5,13 +5,19 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 const START = '<!-- benchmarks: written from web/public/benchmarks.json -->';
 const END = '<!-- end benchmarks -->';
 const data = JSON.parse(readFileSync('web/public/benchmarks.json', 'utf8'));
-const table = [
+const rows = (results) => [
   '| Measure | Result | Target |',
   '|---|---|---|',
-  ...data.results.map((r) => `| ${r.name} | ${r.value} | ${r.target ?? ''}${r.met === false ? ' (missed)' : ''} |`),
+  ...results.map((r) => `| ${r.name} | ${r.value} | ${r.target ?? ''}${r.met === false ? ' (missed)' : ''} |`),
+];
+const where = (part) =>
+  `Measured ${part.date} at commit ${part.commit} on ${part.machine.cpu}, ${part.machine.cores} cores, ` +
+  `${part.machine.memory}; ${part.machine.disk}; ${part.machine.os}.`;
+const table = [
+  ...rows(data.results),
   '',
-  `Measured ${data.date} at commit ${data.commit} on ${data.machine.cpu}, ${data.machine.cores} cores, ` +
-    `${data.machine.memory}; ${data.machine.disk}; ${data.machine.os}.`,
+  where(data),
+  ...(data.second ? ['', 'A second workload, with 10 million payments across 2 million accounts:', '', ...rows(data.second.results), '', where(data.second)] : []),
 ].join('\n');
 
 let readme = readFileSync('README.md', 'utf8');

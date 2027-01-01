@@ -27,22 +27,112 @@
       "met": true
     },
     {
-      "name": "Trace, victims_first, p50 / p95 / p99",
+      "name": "Trace, victims_first, 20,000 accounts, p50 / p95 / p99",
       "value": "5.33 / 56.77 / 128.55 ms",
       "target": "p99 ≤ 5 ms",
       "met": false
     },
     {
-      "name": "Trace, oldest_first, p50 / p95 / p99",
+      "name": "Trace, oldest_first, 20,000 accounts, p50 / p95 / p99",
       "value": "0.02 / 0.20 / 0.86 ms"
     },
     {
-      "name": "Trace, proportional, p50 / p95 / p99",
+      "name": "Trace, proportional, 20,000 accounts, p50 / p95 / p99",
       "value": "10.39 / 305.58 / 898.20 ms"
     },
     {
-      "name": "Ledger memory",
+      "name": "Ledger memory, 20,000 accounts",
       "value": "98 bytes a payment"
     }
-  ]
+  ],
+  "detail": {
+    "payments": 10020000,
+    "recoveryPayments": 10020000,
+    "steps": [
+      [
+        1506,
+        48147
+      ],
+      [
+        4,
+        229
+      ],
+      [
+        19775,
+        1000000
+      ]
+    ],
+    "truncated": [
+      0,
+      0,
+      26
+    ]
+  },
+  "second": {
+    "date": "2027-01-01",
+    "commit": "2b689eb",
+    "machine": {
+      "cpu": "Apple M4",
+      "cores": 10,
+      "memory": "16.0 GB memory (8 cores and 6.3 GB given to Docker)",
+      "disk": "internal SSD, logs on the Docker virtual disk",
+      "os": "macOS 15.5, Linux containers in Docker Desktop"
+    },
+    "payments": 12000000,
+    "accounts": 2000000,
+    "few": {
+      "p50": 4.933,
+      "p99": 118.585,
+      "typical": {
+        "ms": 4.997,
+        "followed": 1538,
+        "accounts": 1203,
+        "steps": 1538,
+        "us_per_payment": 3.214
+      },
+      "slowest": {
+        "ms": 132.184,
+        "followed": 55691,
+        "accounts": 13608,
+        "steps": 55691,
+        "us_per_payment": 2.418
+      }
+    },
+    "many": {
+      "p50": 0.014,
+      "p99": 0.15,
+      "typical": {
+        "ms": 0.014,
+        "followed": 2,
+        "accounts": 2,
+        "steps": 2,
+        "us_per_payment": 6.375
+      },
+      "slowest": {
+        "ms": 0.193,
+        "followed": 35,
+        "accounts": 35,
+        "steps": 35,
+        "us_per_payment": 6.013
+      }
+    },
+    "results": [
+      {
+        "name": "Trace, victims_first, 2 million accounts, p50 / p95 / p99",
+        "value": "0.010 / 0.047 / 0.114 ms"
+      },
+      {
+        "name": "Trace, oldest_first, 2 million accounts, p50 / p95 / p99",
+        "value": "0.002 / 0.004 / 0.006 ms"
+      },
+      {
+        "name": "Trace, proportional, 2 million accounts, p50 / p95 / p99",
+        "value": "0.007 / 0.075 / 0.141 ms"
+      },
+      {
+        "name": "Ledger memory, 2 million accounts",
+        "value": "146 bytes a payment"
+      }
+    ]
+  }
 }

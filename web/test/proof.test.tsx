@@ -75,6 +75,20 @@ test('shows benchmarks only when the file was built in, with the machine they ca
   render(<Benchmarks present />);
   expect(await screen.findByRole('table', { name: 'Server benchmarks' })).toHaveTextContent('Durable ingest1/s2/s (missed)Cluster3/s');
   expect(screen.getByText(/Some CPU, 8 cores/)).toBeInTheDocument();
+  expect(screen.queryByRole('heading', { name: /second workload/ })).toBeNull();
+});
+
+test('shows the second workload apart from the first, with its own date and commit', async () => {
+  const machine = { cpu: 'Some CPU', cores: 8, memory: '16 GB', disk: 'SSD', os: 'Linux' };
+  const file = {
+    date: '2027-01-01', commit: 'abc1234', machine, results: [{ name: 'Trace, 20,000 accounts', value: '9 ms', target: '1 ms', met: false }],
+    second: { date: '2027-01-02', commit: 'def5678', machine, results: [{ name: 'Trace, 2 million accounts', value: '2 ms' }] },
+  };
+  vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, json: async () => file })));
+  render(<Benchmarks present />);
+  expect(await screen.findByRole('table', { name: 'Server benchmarks' })).toHaveTextContent('9 ms1 ms (missed)');
+  expect(screen.getByRole('table', { name: 'Server benchmarks with 2 million accounts' })).toHaveTextContent('Trace, 2 million accounts2 ms');
+  expect(screen.getByText(/2027-01-02 at commit def5678/)).toBeInTheDocument();
 });
 
 test('stays quiet if the benchmarks file cannot be read', async () => {

@@ -154,12 +154,13 @@ server-smoke:
 cluster-test: engine-image
 	$(IN) scripts/cluster-test.sh
 
-.PHONY: bench
+.PHONY: bench bench-trails
 
 # Minutes of heavy work on an otherwise idle machine. Writes BENCHMARKS.md and benchmarks.json.
 bench: engine-image
 	$(IN) scripts/bench.sh
-	node scripts/bench-report.mjs
+	$(IN) scripts/bench-trails.sh
+	node scripts/bench-report.mjs all
 	node scripts/check-readme.mjs --write
 
 .PHONY: check-readme gif og
@@ -176,3 +177,9 @@ og:
 gif:
 	npm run build -w web
 	node e2e/make-gif.mjs
+
+# Why the slow traces are slow, and the same speeds with 2 million accounts.
+bench-trails: engine-image
+	$(IN) scripts/bench-trails.sh
+	node scripts/bench-report.mjs trails
+	node scripts/check-readme.mjs --write
