@@ -18,6 +18,14 @@ BUILD=${BUILD_ROOT:-/build}/$KIND
 [ "$KIND" = coverage ] && rm -rf "$BUILD"
 cmake -S engine -B "$BUILD" -G Ninja "${ARGS[@]}" >/dev/null
 cmake --build "$BUILD"
+# A misspelled option is silently ignored, and the tests would then pass without the sanitizer.
+case "$KIND" in
+  asan | tsan)
+    # grep reads to the end: stopping early would break the pipe and look like a failure.
+    nm "$BUILD/engine_tests" | grep " __${KIND}_init" >/dev/null ||
+      { echo "$KIND was asked for, but the sanitizer is not in the build" >&2; exit 1; }
+    ;;
+esac
 ctest --test-dir "$BUILD" --output-on-failure -j "$(nproc)"
 
 if [ "$KIND" = coverage ]; then
