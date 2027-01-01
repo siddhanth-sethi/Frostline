@@ -36,11 +36,11 @@ test('shows the official example, the links and where the data comes from', asyn
   expect(screen.getByRole('link', { name: 'Check an account' })).toHaveAttribute('href', '/check');
   expect(screen.getByRole('link', { name: 'engine/src/trace.cpp' })).toHaveAttribute(
     'href',
-    'https://github.com/siddhanth-sethi/frostline/blob/main/engine/src/trace.cpp',
+    'https://github.com/siddhanth-sethi/Frostline/blob/main/engine/src/trace.cpp',
   );
   expect(screen.getByText('Simulated data. Not connected to UPI or any bank.')).toBeInTheDocument();
   expect(screen.getByRole('link', { name: 'LinkedIn' })).toHaveAttribute('href', 'https://www.linkedin.com/in/siddhanthsethi1105');
-  expect(screen.getByRole('link', { name: 'GitHub' })).toHaveAttribute('href', 'https://github.com/siddhanth-sethi/frostline');
+  expect(screen.getByRole('link', { name: 'GitHub' })).toHaveAttribute('href', 'https://github.com/siddhanth-sethi/Frostline');
 });
 
 test('opens with the heading, what it does, two buttons and what it is built with', () => {

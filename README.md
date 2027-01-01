@@ -6,7 +6,7 @@ In winter, the frost line is how deep the ground freezes. Here, it's how much of
 
 Frostline follows stolen UPI-style money through simulated accounts and works out how much to hold in each one, instead of freezing them whole.
 
-**[Try it in your browser](https://siddhanth-sethi.github.io/frostline/)**. It runs on simulated payments and needs no account.
+**[Try it in your browser](https://siddhanth-sethi.github.io/Frostline/)**. It runs on simulated payments and needs no account.
 
 ![The demo: a scam, the money moving through mule accounts and a shop, the report, and what to hold](assets/demo.gif)
 
@@ -28,7 +28,7 @@ Three victims (A, B, C) pay into one account. These are the figures from the [Ho
 | Oldest money leaves first | ₹0 | ₹8,873 | ₹1,50,000 |
 | Every payment carries the same mix | ₹130.40 | ₹8,741.43 | ₹1,50,000 |
 
-Both official examples match to the paisa. The [Proof page](https://siddhanth-sethi.github.io/frostline/proof) recomputes them in your browser.
+Both official examples match to the paisa. The [Proof page](https://siddhanth-sethi.github.io/Frostline/proof) recomputes them in your browser.
 
 ## How it works
 

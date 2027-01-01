@@ -4,7 +4,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 
-const SITE = 'https://siddhanth-sethi.github.io/frostline/';
+const SITE = 'https://siddhanth-sethi.github.io/Frostline/';
 const html = readFileSync('index.html', 'utf8');
 const meta = (key: string) =>
   new RegExp(`<meta (?:name|property)="${key}"\\s+content="([^"]*)"`).exec(html.replace(/\n\s+/g, ' '))?.[1];

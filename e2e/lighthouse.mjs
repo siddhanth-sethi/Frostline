@@ -5,7 +5,7 @@ import { launch } from 'chrome-launcher';
 import lighthouse from 'lighthouse';
 import desktop from 'lighthouse/core/config/desktop-config.js';
 
-const BASE = 'http://localhost:4174/frostline/';
+const BASE = 'http://localhost:4174/Frostline/';
 const server = spawn('npx', ['vite', 'preview', '--port', '4174', '--strictPort'], {
   cwd: new URL('../web', import.meta.url).pathname,
   stdio: 'ignore',

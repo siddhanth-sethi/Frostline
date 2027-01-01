@@ -3,7 +3,7 @@
 import { spawn } from 'node:child_process';
 import { chromium } from '@playwright/test';
 
-const BASE = 'http://localhost:4176/frostline/';
+const BASE = 'http://localhost:4176/Frostline/';
 const server = spawn('npx', ['vite', 'preview', '--port', '4176', '--strictPort'], {
   cwd: new URL('../web', import.meta.url).pathname,
   stdio: 'ignore',

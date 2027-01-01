@@ -32,8 +32,8 @@ function sitePolicy(): Plugin {
 }
 
 export default defineConfig(({ command, isPreview }) => ({
-  // GitHub Pages serves the site under /frostline/. The server edition sets VITE_BASE=/.
-  base: process.env.VITE_BASE ?? (command === 'build' || isPreview ? '/frostline/' : '/'),
+  // GitHub Pages serves the site under /Frostline/. The server edition sets VITE_BASE=/.
+  base: process.env.VITE_BASE ?? (command === 'build' || isPreview ? '/Frostline/' : '/'),
   plugins: [react(), tailwindcss(), sitePolicy(), offline()],
   // Asking for a file that isn't there would log an error, so the page is told at build time.
   define: {

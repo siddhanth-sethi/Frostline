@@ -20,7 +20,7 @@ export default defineConfig({
   reporter: [['list']],
   timeout: 60_000,
   use: {
-    baseURL: external ?? 'http://localhost:4173/frostline/',
+    baseURL: external ?? 'http://localhost:4173/Frostline/',
     viewport: { width: 1440, height: 900 },
     ...(remoteBrowser && { connectOptions: { wsEndpoint: remoteBrowser, exposeNetwork: '<loopback>' } }),
   },
@@ -34,7 +34,7 @@ export default defineConfig({
     : {
         command: 'npm run build -w web && npm run preview -w web',
         cwd: '..',
-        url: 'http://localhost:4173/frostline/',
+        url: 'http://localhost:4173/Frostline/',
         reuseExistingServer: false,
         timeout: 120_000,
       },

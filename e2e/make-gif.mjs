@@ -6,7 +6,7 @@ import gifenc from 'gifenc';
 import { PNG } from 'pngjs';
 
 const { GIFEncoder, quantize, applyPalette } = gifenc;
-const BASE = 'http://localhost:4175/frostline/';
+const BASE = 'http://localhost:4175/Frostline/';
 // A desktop-sized window, so the whole trail is in view, scaled down to keep the file small.
 const WIDTH = 1440;
 const HEIGHT = 900;
