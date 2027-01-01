@@ -35,3 +35,26 @@ test('the rupee sign is drawn by IBM Plex Sans', async ({ page }) => {
   expect(mono).toBeCloseTo(serif, 2);
   expect(mono).not.toBeCloseTo(monoAlone, 2);
 });
+
+// A width in ch shrinks while the body font is still on its way, and a line that only just fits
+// then wraps and pushes the whole page down.
+test.describe('while the body font is still loading', () => {
+  test.use({ serviceWorkers: 'block' }); // so the font request can be held back
+
+  test('the opening keeps its width', async ({ page }) => {
+    let release = () => {};
+    const held = new Promise<void>((resolve) => (release = resolve));
+    await page.route('**/ibm-plex-sans-latin-400*.woff2', async (route) => {
+      await held;
+      await route.continue();
+    });
+    await page.goto('./', { waitUntil: 'commit' });
+    const line = page.locator('.home-top p').first();
+    await line.waitFor();
+    await page.waitForFunction(() => [...document.fonts].some((f) => f.weight === '600' && f.status === 'loaded'));
+    const before = (await line.boundingBox())!.width;
+    release();
+    await page.waitForFunction(() => document.fonts.status === 'loaded');
+    expect((await line.boundingBox())!.width).toBe(before);
+  });
+});

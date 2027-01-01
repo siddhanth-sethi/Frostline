@@ -60,20 +60,29 @@ export function Home({ createBackend }: { createBackend?: BackendFactory }) {
       <main className="page">
         <div className="home-top">
           <div className="stack">
-            <h1 className="display">Freeze the stolen money, not the whole account.</h1>
-            <p>In winter, the frost line is how deep the ground freezes. Here, it's how much of an account to freeze.</p>
+            <h1 className="display">
+              <span className="block">Every rupee has a trail.</span> <span className="block">Frostline follows it.</span>
+            </h1>
+            <p>A single fraudulent payment can put an innocent person's entire bank balance at risk.</p>
             <p>
-              Frostline follows stolen UPI money through every account it touches and works out how much to hold in each
-              one. It runs on simulated payments.
+              Frostline is a high-performance fraud-tracing engine. It follows stolen money across simulated UPI payments
+              and works out how much to hold in each account.
+            </p>
+            <p>
+              <strong>Trace the fraud. Protect the innocent.</strong>
             </p>
             <div className="row">
               <Link to="/demo" className="btn btn-primary">
-                Run the demo
+                Run the demo →
               </Link>
-              <Link to="/check" className="btn btn-secondary">
-                Check a frozen account
+              <Link to="/proof" className="btn btn-secondary">
+                Explore the proof
               </Link>
             </div>
+            <p className="small">
+              Built in <strong>C++</strong> · Powered by <strong>WebAssembly</strong> · Matches both{' '}
+              <strong>official Home Ministry examples</strong>
+            </p>
           </div>
           <Passbook createBackend={createBackend} />
         </div>

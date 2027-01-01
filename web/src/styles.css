@@ -52,7 +52,7 @@
     line-height: 1.6875rem;
   }
   p {
-    max-width: 72ch;
+    max-width: 43.2em; /* 72ch of IBM Plex, but it does not move when the font arrives */
   }
   a {
     color: var(--color-ink);
