@@ -1,4 +1,4 @@
-// TESTING T17: axe finds nothing serious, captions are announced, motion can be turned off.
+// axe finds nothing serious, captions are announced, motion can be turned off.
 import AxeBuilder from '@axe-core/playwright';
 import { atStep, expect, PAGES, settled, stepCaption, test } from './support';
 

@@ -2,7 +2,6 @@ import { describe, expect, test } from 'vitest';
 import { formatPaise, formatRupeesRounded } from '../src/lib/money.ts';
 
 describe('formatPaise', () => {
-  // TESTING T14.
   test.each([
     [0, '₹0'],
     [5, '₹0.05'],

@@ -38,7 +38,7 @@ export interface Stats {
 
 export interface Engine {
   addPayments(payments: Payment[]): Promise<AddReply>;
-  /** The E7 JSON, already text, and how long the engine took. */
+  /** The trace as JSON, already text, and how long the engine took. */
   trace(query: TraceQuery): Promise<{ json: string; micros: number }>;
   account(no: number): Promise<Account>;
   stats(): Promise<Stats>;

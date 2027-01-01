@@ -1,4 +1,4 @@
-// TESTING limits: Lighthouse accessibility at least 95 and performance at least 90.
+// A limit on every build: Lighthouse accessibility at least 95 and performance at least 90.
 import { spawn } from 'node:child_process';
 import { chromium } from '@playwright/test';
 import { launch } from 'chrome-launcher';

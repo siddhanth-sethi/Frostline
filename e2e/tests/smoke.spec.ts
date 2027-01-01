@@ -1,4 +1,4 @@
-// TESTING T20. Also run against the published site by scripts/smoke.sh.
+// Every page answers and the demo reaches step 6. Also run against the published site by scripts/smoke.sh.
 import { atStep, expect, PAGES, settled, test } from './support';
 
 for (const path of PAGES) {

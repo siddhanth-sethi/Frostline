@@ -1,5 +1,5 @@
 #pragma once
-// A ledger whose payments are on disk before anyone can see them (SERVER S2).
+// A ledger whose payments are on disk before anyone can see them.
 #include <atomic>
 #include <chrono>
 #include <condition_variable>

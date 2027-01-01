@@ -1,5 +1,5 @@
 // @vitest-environment node
-// The browser build must answer exactly as the native build does (ENGINE E9, TESTING T13).
+// The browser build must answer exactly as the native build does.
 import { existsSync, readFileSync } from 'node:fs';
 import { beforeAll, describe, expect, test } from 'vitest';
 import createEngineModule, { type EngineModule } from '../src/wasm/frostline.js';
@@ -34,7 +34,7 @@ function ask(c: Case) {
 }
 
 describe('WebAssembly against the native build', () => {
-  test('E3, T4 and 500 random ledgers give the same JSON and the same ledger hash', () => {
+  test('the worked examples, small traces and 500 random ledgers give the same JSON and the same ledger hash', () => {
     expect(existsSync(file), 'build/parity.jsonl is missing: run `make parity`').toBe(true);
     const cases: Case[] = readFileSync(file, 'utf8').trim().split('\n').map((l) => JSON.parse(l));
     expect(cases.length).toBeGreaterThan(550);
@@ -45,7 +45,7 @@ describe('WebAssembly against the native build', () => {
     }
   }, 120_000);
 
-  // E3's official example 1, checked against the hand-worked numbers directly.
+  // Official example 1, checked against the hand-worked numbers directly.
   test.each([
     ['victims_first', [0, 800000, 15000000]],
     ['oldest_first', [0, 887300, 15000000]],

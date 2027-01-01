@@ -42,7 +42,7 @@ jobs:
       - id: deployment
         uses: actions/deploy-pages@v5
 
-  # T20: the published site, not a copy of it.
+  # Tests the published site itself, not a copy of it.
   smoke:
     needs: deploy
     runs-on: ubuntu-24.04

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SERVER S8. Runs inside the dev image with an optimised build and writes build/bench.txt.
+# Runs inside the dev image with an optimised build and writes build/bench.txt.
 #   usage: scripts/bench.sh [seconds] [payments]
 set -euo pipefail
 SECONDS_EACH=${1:-60}

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SERVER S4 with real processes, inside the dev image:
+# Shards with real processes, inside the dev image:
 #   1. 200,000 payments into one engine and into four shards give identical traces.
 #   2. A shard killed -9 while the cluster is being loaded loses nothing acknowledged.
 #   3. While it is down, a trace is either complete or refused, never partial.

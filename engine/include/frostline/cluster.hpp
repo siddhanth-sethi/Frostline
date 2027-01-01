@@ -1,5 +1,5 @@
 #pragma once
-// One ledger spread over several engines (SERVER S4). The money rules don't change: the
+// One ledger spread over several engines. The money rules don't change: the
 // tracer asks a RemoteReader, which asks whichever shard holds the account.
 #include <chrono>
 #include <functional>

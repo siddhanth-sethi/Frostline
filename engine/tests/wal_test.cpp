@@ -1,4 +1,4 @@
-// TESTING T9: the log.
+// The log.
 #include <gtest/gtest.h>
 
 #include <cstdlib>

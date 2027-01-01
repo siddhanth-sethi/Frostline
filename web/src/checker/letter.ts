@@ -1,4 +1,4 @@
-// The request to the bank (APP A4 step 4). Anything left blank is left out entirely.
+// The request to the bank. Anything left blank is left out entirely.
 import { formatPaise } from '../lib/money.ts';
 
 export interface Credit {

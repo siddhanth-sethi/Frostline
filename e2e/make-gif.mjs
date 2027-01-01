@@ -1,4 +1,4 @@
-// Records the demo as docs/demo.gif, about 20 seconds long: `make gif`.
+// Records the demo as assets/demo.gif, about 20 seconds long: `make gif`.
 import { spawn } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
 import { chromium } from '@playwright/test';
@@ -64,6 +64,6 @@ try {
   process.kill(-server.pid);
 }
 gif.finish();
-const out = new URL('../docs/demo.gif', import.meta.url);
+const out = new URL('../assets/demo.gif', import.meta.url);
 writeFileSync(out, gif.bytes());
-console.log(`docs/demo.gif: ${(gif.bytes().length / 1024).toFixed(0)} KB`);
+console.log(`assets/demo.gif: ${(gif.bytes().length / 1024).toFixed(0)} KB`);

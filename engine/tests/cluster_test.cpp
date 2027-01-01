@@ -1,4 +1,4 @@
-// TESTING T12: several shards answer exactly as one ledger does.
+// Several shards answer exactly as one ledger does.
 #include <gtest/gtest.h>
 
 #include <atomic>

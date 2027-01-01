@@ -28,7 +28,7 @@ export { expect };
 export const caption = (page: Page) => page.locator('[aria-live="polite"]').filter({ hasNot: page.locator('svg') }).last();
 export const stepCaption = (page: Page) => page.locator('.stepbar [aria-live="polite"]');
 
-/** What each step must say. The amounts are the ones worked out by hand in ENGINE E3. */
+/** What each step must say. The amounts are the ones worked out by hand for the story. */
 export const CAPTIONS: (string | RegExp)[] = [
   '20,000 made-up accounts are paying each other.',
   'A caller tricks Asha into sending ₹50,000 to Mule 1.',

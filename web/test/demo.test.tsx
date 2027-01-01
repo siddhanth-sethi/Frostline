@@ -1,5 +1,5 @@
 // The demo against the real WebAssembly engine. Every amount in a caption must equal the
-// engine's answer, which E3 says it should be (TESTING T14).
+// engine's answer, which was also worked out by hand.
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, useLocation } from 'react-router';
 import { afterEach, describe, expect, test, vi } from 'vitest';

@@ -1,5 +1,5 @@
 // Writes cases that the browser build must answer exactly as the native build does:
-// the worked examples of E3, the small stories of T4 and 500 random ledgers.
+// the official worked examples, the small traces and 500 random ledgers.
 // One JSON object per line, to the file named by FROST_PARITY_OUT.
 #include <gtest/gtest.h>
 

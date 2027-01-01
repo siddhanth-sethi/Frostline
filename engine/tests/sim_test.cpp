@@ -1,4 +1,4 @@
-// TESTING T6: the simulator.
+// The simulator.
 #include <gtest/gtest.h>
 
 #include <algorithm>

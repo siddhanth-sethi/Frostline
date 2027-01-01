@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Last step of make check: remember which commit passed, so pre-push lets it out.
+# Last step of make check: remember which commit passed.
 set -euo pipefail
 if [ -n "$(git status --porcelain)" ]; then
   echo "make check passed, but there are uncommitted files, so this is not marked as checked:" >&2

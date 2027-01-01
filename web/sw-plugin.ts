@@ -6,7 +6,7 @@ import type { Plugin, ResolvedConfig } from 'vite';
 
 // Font subsets for scripts the site doesn't use are fetched only if ever needed.
 // The copies of index.html for each page aren't needed: offline, every page opens from it.
-const LEFT_OUT = /(cyrillic|greek|vietnamese)|^sw\.js$|^(404|demo|proof|check|lab)\.html$/;
+const LEFT_OUT = /(cyrillic|greek|vietnamese)|^sw\.js$|^og\.png$|^(404|demo|proof|check|lab)\.html$/;
 
 function filesUnder(dir: string, root = dir): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {

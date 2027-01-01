@@ -1,6 +1,6 @@
 #pragma once
 // The load generator's payments: payment i depends only on (seed, i), so anyone can work out
-// which payments the first n were, and what their hash is (SERVER S7).
+// which payments the first n were, and what their hash is.
 #include "frostline/types.hpp"
 
 namespace frost {

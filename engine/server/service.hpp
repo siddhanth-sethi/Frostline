@@ -1,5 +1,5 @@
 #pragma once
-// The gRPC face of one engine (SERVER S3), and what the coordinator shares with it.
+// The gRPC face of one engine, and what the coordinator shares with it.
 #include <atomic>
 #include <chrono>
 #include <functional>

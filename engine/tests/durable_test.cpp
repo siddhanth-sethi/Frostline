@@ -1,4 +1,4 @@
-// TESTING T9 and T10: the writer thread.
+// The writer thread.
 #include <gtest/gtest.h>
 
 #include <atomic>
@@ -168,7 +168,7 @@ TEST(Writer, SavesWhatIsQueuedBeforeStopping) {
   EXPECT_EQ(again.count(), 5u);
 }
 
-// T10: many traces while one writer adds. Every answer must add up.
+// Many traces while one writer adds. Every answer must add up.
 TEST(Writer, EightReadersTraceWhileOneWriterAdds) {
   FakeDisk disk;
   Server server(disk);

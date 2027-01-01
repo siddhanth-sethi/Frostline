@@ -1,5 +1,5 @@
 #pragma once
-// The append-only log (SERVER S2). Files wal-<first LSN>.log, each a 32-byte header followed
+// The append-only log. Files wal-<first LSN>.log, each a 32-byte header followed
 // by records. LSN = number of payments before this one.
 #include <functional>
 #include <span>

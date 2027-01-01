@@ -1,5 +1,5 @@
 #pragma once
-// The worked examples of ENGINE E3, run through any tracer, so the slow checker and the
+// The official examples and the demo story, run through any tracer, so the slow checker and the
 // fast one are held to the same hand-worked numbers.
 #include <gtest/gtest.h>
 

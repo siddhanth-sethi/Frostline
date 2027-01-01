@@ -1,4 +1,4 @@
-// TESTING T16: screenshots of six states at both widths. A difference over 0.5% fails.
+// Screenshots of six states at both widths. A difference over 0.5% fails.
 // Run with `make visual`; after a deliberate change, `make visual-update`.
 import { atStep, expect, settled, test } from './support';
 

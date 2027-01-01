@@ -60,7 +60,8 @@ export function Home({ createBackend }: { createBackend?: BackendFactory }) {
       <main className="page">
         <div className="home-top">
           <div className="stack">
-            <h1 className="display">One stolen payment shouldn't freeze a whole account.</h1>
+            <h1 className="display">Freeze the stolen money, not the whole account.</h1>
+            <p>In winter, the frost line is how deep the ground freezes. Here, it's how much of an account to freeze.</p>
             <p>
               Frostline follows stolen UPI money through every account it touches and works out how much to hold in each
               one. It runs on simulated payments.
@@ -89,8 +90,9 @@ export function Home({ createBackend }: { createBackend?: BackendFactory }) {
         </section>
         <footer className="section stack small">
           <p>Built by Siddhanth Sethi</p>
-          <p>
+          <p className="row">
             <a href={REPO_URL}>GitHub</a>
+            <a href="https://www.linkedin.com/in/siddhanthsethi1105">LinkedIn</a>
           </p>
           <p>Simulated data. Not connected to UPI or any bank.</p>
         </footer>

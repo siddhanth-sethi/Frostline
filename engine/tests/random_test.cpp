@@ -1,4 +1,4 @@
-// TESTING T5: random ledgers. The fast tracer must equal the slow one, the totals must add
+// Random ledgers. The fast tracer must equal the slow one, the totals must add
 // up, and changes that cannot matter must not change the answer.
 #include <gtest/gtest.h>
 

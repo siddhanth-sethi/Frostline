@@ -8,7 +8,7 @@
 
 using namespace frost;
 
-// Task 3.2: every 200th payment is held back and added 500 payments later.
+// Every 200th payment is held back and added 500 payments later.
 TEST(Sim, EveryTwoHundredthPaymentArrivesLate) {
   Simulator sim;
   std::vector<Payment> arrivals;

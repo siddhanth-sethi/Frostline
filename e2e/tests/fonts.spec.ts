@@ -1,4 +1,4 @@
-// Task 5.1: amounts must line up, and the rupee sign must come from the same font.
+// Amounts must line up, and the rupee sign must come from the same font.
 import { expect, test } from '@playwright/test';
 
 async function widths(page: import('@playwright/test').Page, samples: [string, string][]) {

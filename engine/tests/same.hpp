@@ -29,7 +29,7 @@ inline void expectSame(const TraceResult& a, const TraceResult& b) {
   }
 }
 
-// ENGINE E6, "always true" 1 and 2.
+// Always true: each report's money is all accounted for, and nothing stolen exceeds a balance.
 inline void expectAddsUp(const TraceResult& r) {
   for (size_t v = 0; v < r.followed.size(); ++v) {
     Paise held = 0;

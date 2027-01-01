@@ -1,4 +1,4 @@
-// frostline-engine: the server edition (SERVER S1). One binary, three roles:
+// frostline-engine: the server edition. One binary, three roles:
 //   single       one engine with the whole ledger (the default)
 //   shard        one of --shards engines, holding the accounts that hash to --shard-id
 //   coordinator  no ledger of its own; it splits work between the engines in --peers

@@ -35,7 +35,7 @@ DurableLedger::~DurableLedger() {
   if (writer_.joinable()) writer_.join();
 }
 
-// Recovery (SERVER S2): read and check every record, store all the payments, then build the
+// Recovery: read and check every record, store all the payments, then build the
 // account lists on several threads, and compare the result with what the log recorded.
 std::string DurableLedger::open() {
   const Clock::time_point started = Clock::now();

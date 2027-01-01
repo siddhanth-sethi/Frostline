@@ -1,4 +1,4 @@
-// TESTING T11: every route, with a good call, each bad field, and the ways things fail.
+// Every route, with a good call, each bad field, and the ways things fail.
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';

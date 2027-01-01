@@ -1,4 +1,4 @@
-// The engine over gRPC (SERVER S3).
+// The engine over gRPC.
 import { credentials, loadPackageDefinition, Metadata, status, type ServiceError } from '@grpc/grpc-js';
 import { loadSync } from '@grpc/proto-loader';
 import { fileURLToPath } from 'node:url';

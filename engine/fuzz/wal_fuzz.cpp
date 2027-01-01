@@ -1,4 +1,4 @@
-// TESTING T7: any bytes in the log folder either load or give a clean error.
+// Fuzzing: any bytes in the log folder either load or give a clean error.
 #include <cstddef>
 #include <iterator>
 #include <cstdint>

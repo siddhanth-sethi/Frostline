@@ -1,4 +1,4 @@
-// TESTING T9: recovery.
+// Recovery from the log.
 #include <gtest/gtest.h>
 
 #include <cstring>

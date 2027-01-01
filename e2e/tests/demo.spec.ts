@@ -1,4 +1,4 @@
-// TESTING T15: the whole journey, in every browser.
+// The whole journey, in every browser.
 import { atStep, expect, stepCaption, test } from './support';
 
 test('the full demo by mouse, with every caption', async ({ page }) => {

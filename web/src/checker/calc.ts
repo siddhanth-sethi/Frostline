@@ -6,8 +6,8 @@ import type { Statement } from './parse/statement.ts';
 
 export const YOU = 1000;
 const EXTERNAL = 2;
-// APP A4 numbers the other side 5000 + row and 6000 + row. Those overlap beyond 1,000 rows,
-// which would join unrelated payments, so the ranges are a million apart.
+// The other side of each payment gets its own account, numbered by row. The two ranges are a
+// million apart, so that no long statement can join unrelated payments.
 export const FROM_BASE = 1_000_000;
 export const TO_BASE = 2_000_000;
 export const MAX_PICKS = 64;

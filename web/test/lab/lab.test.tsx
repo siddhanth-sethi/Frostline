@@ -136,7 +136,7 @@ test('keeps showing the shards while one of them is away', async () => {
 });
 
 describe('ServerBackend', () => {
-  test('speaks the API of SERVER S5', async () => {
+  test('calls the routes of the HTTP API', async () => {
     const calls: [string, string][] = [];
     api((url, init) => {
       calls.push([init?.method ?? 'GET', url]);

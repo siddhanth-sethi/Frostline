@@ -40,6 +40,12 @@ test('shows the official example, the links and where the data comes from', asyn
     'https://github.com/siddhanth-sethi/frostline/blob/main/engine/src/trace.cpp',
   );
   expect(screen.getByText('Simulated data. Not connected to UPI or any bank.')).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'LinkedIn' })).toHaveAttribute('href', 'https://www.linkedin.com/in/siddhanthsethi1105');
+  expect(screen.getByRole('link', { name: 'GitHub' })).toHaveAttribute('href', 'https://github.com/siddhanth-sethi/frostline');
+  expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Freeze the stolen money, not the whole account.');
+  expect(screen.getByText(/how deep the ground freezes/)).toHaveTextContent(
+    "In winter, the frost line is how deep the ground freezes. Here, it's how much of an account to freeze.",
+  );
 });
 
 test('still reads when the engine cannot load', async () => {

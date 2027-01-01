@@ -1,4 +1,4 @@
-// TESTING T7: any bytes become a small ledger and a request. The always-true checks hold.
+// Fuzzing: any bytes become a small ledger and a request. The always-true checks hold.
 //
 // Half of the inputs keep every account solvent, and those must also match the slow checker.
 // The other half may overdraw, as hand-made data can: the trace must still finish and every

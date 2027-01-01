@@ -1,5 +1,5 @@
 // @vitest-environment node
-// TESTING T19: what to hold and what to release.
+// What to hold and what to release.
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, test } from 'vitest';
 import { buildLedger, calculate, FROM_BASE, TO_BASE } from '../../src/checker/calc.ts';
@@ -85,7 +85,7 @@ describe('the letter', () => {
     release: 1_155_000,
   };
 
-  test('follows APP A4', () => {
+  test('says what is disputed, what to hold and what to release', () => {
     const text = buildLetter(fields);
     expect(text).toContain('Subject: Request to limit the hold on account ending 4821 to the disputed amount');
     expect(text).toContain('A hold has been placed on my account ending 4821. Complaint number: C-77.');

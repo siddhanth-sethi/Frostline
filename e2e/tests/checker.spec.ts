@@ -1,4 +1,4 @@
-// Task 6.4: the checker in real browsers. The shared fixture also fails any of these tests
+// The checker in real browsers. The shared fixture also fails any of these tests
 // if a single request leaves the site.
 import { readFileSync } from 'node:fs';
 import type { Page } from '@playwright/test';

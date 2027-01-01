@@ -1,4 +1,4 @@
-// The HTTP API (SERVER S5). It also serves the web pages, so everything is one origin.
+// The HTTP API. It also serves the web pages, so everything is one origin.
 import fastifyStatic from '@fastify/static';
 import Fastify, { type FastifyError, type FastifyInstance } from 'fastify';
 import { EngineFailure, type Engine } from './engine.ts';

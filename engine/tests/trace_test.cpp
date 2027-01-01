@@ -28,7 +28,7 @@ TEST(Trace, AshaStory) { test::expectAshaStory(fastTrace); }
 TEST(Trace, SmallStories) { test::expectStories(fastTrace, kAllRules); }
 TEST(SlowChecker, SmallStories) { test::expectStories(test::slowTrace, kAllRules); }
 
-// Story 17: stopping early leaves the money where it got to, and the totals still add up.
+// Stopping early leaves the money where it got to, and the totals still add up.
 TEST(Trace, StopsAtTheEventLimitAndStillAddsUp) {
   test::Story s;
   s.scam(test::kV, 1000, 100);

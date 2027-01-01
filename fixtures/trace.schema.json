@@ -1,6 +1,6 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "title": "A trace answer (ENGINE E7). Amounts are whole paise. The API adds `micros`.",
+  "title": "A trace answer. Amounts are whole paise. The API adds `micros`.",
   "type": "object",
   "additionalProperties": false,
   "required": ["rule", "asOf", "reports", "accounts", "payments", "totals", "events", "truncated"],

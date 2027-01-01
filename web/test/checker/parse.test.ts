@@ -1,5 +1,5 @@
 // @vitest-environment node
-// TESTING T19: reading statements.
+// Reading statements.
 import { readFileSync } from 'node:fs';
 import * as fc from 'fast-check';
 import { describe, expect, test } from 'vitest';

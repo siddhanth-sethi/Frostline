@@ -1,4 +1,4 @@
-// TESTING T16: only the palette appears, and blue only inside data-stolen="true".
+// Only the palette appears, and blue only inside data-stolen="true".
 import { atStep, expect, PAGES, settled, test } from './support';
 
 async function strays(page: import('@playwright/test').Page) {

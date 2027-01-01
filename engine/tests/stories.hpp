@@ -1,5 +1,5 @@
 #pragma once
-// TESTING T4: seventeen small traces with exact answers, in rupees.
+// Small traces with exact answers worked out by hand, in rupees.
 #include <gtest/gtest.h>
 
 #include <algorithm>
@@ -69,26 +69,26 @@ inline void expectStories(const Tracer& trace, const std::vector<Rule>& rules) {
   };
   const Rule VF = Rule::VictimsFirst, O = Rule::OldestFirst, P = Rule::Proportional;
 
-  {  SCOPED_TRACE("story 1");
+  {  SCOPED_TRACE("money paid in stays where it landed");
     Story s;
     s.has(kA, 50);
     s.scam(kV, kA, 100);
     all(s, {{kA, paise({100})}});
   }
-  {  SCOPED_TRACE("story 2");
+  {  SCOPED_TRACE("all of it passed on");
     Story s;
     s.scam(kV, kA, 100);
     s.pay(kA, kB, 100);
     all(s, {{kA, paise({0})}, {kB, paise({100})}});
   }
-  {  SCOPED_TRACE("story 3");
+  {  SCOPED_TRACE("spending before the scam carries nothing");
     Story s;
     s.has(kA, 50);
     s.pay(kA, kB, 30);
     s.scam(kV, kA, 100);
     all(s, {{kA, paise({100})}, {kB, paise({0})}});
   }
-  {  SCOPED_TRACE("story 4: the same millisecond, the lower id goes first");
+  {  SCOPED_TRACE("the same millisecond, the lower id goes first");
     Story s;
     s.has(kA, 100);
     s.has(kV, 100);
@@ -97,7 +97,7 @@ inline void expectStories(const Tracer& trace, const std::vector<Rule>& rules) {
     s.reports = {6};
     all(s, {{kA, paise({100})}, {kB, paise({0})}});
   }
-  {  SCOPED_TRACE("stories 5 and 14");
+  {  SCOPED_TRACE("own money already there, in either arrival order");
     Story s;
     s.has(kA, 100);
     s.scam(kV, kA, 100);
@@ -106,10 +106,10 @@ inline void expectStories(const Tracer& trace, const std::vector<Rule>& rules) {
       only(VF, s, {{kA, paise({50})}, {kB, paise({50})}});
       only(O, s, {{kA, paise({100})}, {kB, paise({0})}});
       only(P, s, {{kA, paise({75})}, {kB, paise({25})}});
-      std::reverse(s.pays.begin(), s.pays.end());  // story 14: added the other way round
+      std::reverse(s.pays.begin(), s.pays.end());  // the same again, added the other way round
     }
   }
-  {  SCOPED_TRACE("story 6");
+  {  SCOPED_TRACE("two victims in one account");
     Story s;
     s.scam(kV, kA, 100);
     s.scam(kV2, kA, 300);
@@ -118,7 +118,7 @@ inline void expectStories(const Tracer& trace, const std::vector<Rule>& rules) {
     only(P, s, {{kA, paise({50, 150})}, {kB, paise({50, 150})}});
     only(O, s, {{kA, paise({0, 200})}, {kB, paise({100, 100})}});
   }
-  {  SCOPED_TRACE("story 7");
+  {  SCOPED_TRACE("money that comes back");
     Story s;
     s.scam(kV, kA, 100);
     s.pay(kA, kB, 60);
@@ -130,21 +130,21 @@ inline void expectStories(const Tracer& trace, const std::vector<Rule>& rules) {
       EXPECT_EQ(find(r, kA)->received, rupees(160));
     }
   }
-  {  SCOPED_TRACE("story 8");
+  {  SCOPED_TRACE("part taken out as cash");
     Story s;
     s.scam(kV, kA, 100);
     s.pay(kA, kCash, 70);
     all(s, {{kA, paise({30})}});
     for (Rule rule : rules) EXPECT_EQ(trace(s.pays, {rule, s.reports}).withdrawn, paise({70}));
   }
-  {  SCOPED_TRACE("story 9");
+  {  SCOPED_TRACE("the onward payment is reported too");
     Story s;
     s.scam(kV, kA, 100);
     s.reports.push_back(s.pay(kA, kB, 100));
     all(s, {{kB, paise({100, 0})}});
     for (Rule rule : rules) EXPECT_EQ(trace(s.pays, {rule, s.reports}).followed, paise({100, 0}));
   }
-  {  SCOPED_TRACE("story 10");
+  {  SCOPED_TRACE("a second victim whose payment carries some of the first's money");
     Story s;
     s.has(kA, 50);
     s.scam(kV, kA, 100);
@@ -153,7 +153,7 @@ inline void expectStories(const Tracer& trace, const std::vector<Rule>& rules) {
     only(O, s, {{kB, paise({70, 50})}, {kA, paise({30, 0})}});
     only(P, s, {{kB, paise({80, 40})}, {kA, paise({20, 0})}});
   }
-  {  SCOPED_TRACE("story 11: as of a time");
+  {  SCOPED_TRACE("as of a time");
     Story s;
     s.has(kV, 100);
     s.pays.push_back({50, kV, kA, rupees(100), kTen + 3'600'000});
@@ -164,7 +164,7 @@ inline void expectStories(const Tracer& trace, const std::vector<Rule>& rules) {
       expectStory(trace, s, rule, {{kA, paise({40})}, {kB, paise({60})}}, kTen + 3'600'000 + 120'000);
     }
   }
-  {  SCOPED_TRACE("story 12");
+  {  SCOPED_TRACE("one rupee among a thousand");
     Story s;
     s.has(kA, 1000);
     s.scam(kV, kA, 1);
@@ -173,13 +173,13 @@ inline void expectStories(const Tracer& trace, const std::vector<Rule>& rules) {
     only(O, s, {{kA, paise({1})}, {kB, paise({0})}});
     only(P, s, {{kA, paise({1})}, {kB, paise({0})}});
   }
-  {  SCOPED_TRACE("story 13");
+  {  SCOPED_TRACE("half a rupee, all of it");
     Story s;
     s.scam(kV, kA, 0.50);
     s.pay(kA, kB, 0.50);
     all(s, {{kB, paise({0.50})}});
   }
-  {  SCOPED_TRACE("story 15: a chain of 1,000 accounts");
+  {  SCOPED_TRACE("a chain of 1,000 accounts");
     Story s;
     s.scam(kV, 1000, 100);
     for (AcctNo a = 1000; a < 1999; ++a) s.pay(a, a + 1, 100);
@@ -190,7 +190,7 @@ inline void expectStories(const Tracer& trace, const std::vector<Rule>& rules) {
       EXPECT_EQ(find(r, 1999)->layer, 1000u);
     }
   }
-  {  SCOPED_TRACE("story 16: paid on to 5,000 people");
+  {  SCOPED_TRACE("paid on to 5,000 people");
     Story s;
     s.scam(kV, kA, 100);
     for (AcctNo p = 0; p < 5000; ++p) s.pay(kA, 100'000 + p, 0.02);

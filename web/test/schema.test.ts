@@ -1,5 +1,5 @@
 // @vitest-environment node
-// TESTING T11: the browser's answers have the same shape as the API's.
+// The browser's answers have the same shape as the API's.
 import { readFileSync } from 'node:fs';
 import { Ajv } from 'ajv';
 import { expect, test } from 'vitest';

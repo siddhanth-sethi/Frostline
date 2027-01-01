@@ -1,5 +1,5 @@
 #pragma once
-// The coordinator (SERVER S4): the same Engine service, answered by several shards.
+// The coordinator: the same Engine service, answered by several shards.
 #include <atomic>
 #include <chrono>
 #include <string>

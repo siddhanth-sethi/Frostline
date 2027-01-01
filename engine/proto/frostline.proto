@@ -1,4 +1,4 @@
-// SERVER S3. Amounts are whole paise; times are milliseconds since 1970.
+// The engine's gRPC interface. Amounts are whole paise; times are milliseconds since 1970.
 syntax = "proto3";
 
 package frostline.v1;
@@ -95,7 +95,7 @@ message TraceQuery {
   optional int64 as_of = 3;
 }
 message TraceReply {
-  string json = 1;  // the shape of ENGINE E7, the same as in the browser
+  string json = 1;  // as in fixtures/trace.schema.json, the same as in the browser
   uint64 micros = 2;
 }
 

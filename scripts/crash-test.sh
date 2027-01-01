@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SERVER S7: kill -9 the engine while it is being loaded, again and again, and check that
+# Kill -9 the engine while it is being loaded, again and again, and check that
 # nothing it acknowledged is lost. Runs inside the dev image, on a log that keeps growing.
 #   usage: scripts/crash-test.sh [rounds]
 set -euo pipefail

@@ -1,4 +1,4 @@
-// TESTING limits: site JavaScript 250 KB and WebAssembly 400 KB, both gzipped.
+// A limit on every build: site JavaScript 250 KB and WebAssembly 400 KB, both gzipped.
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';

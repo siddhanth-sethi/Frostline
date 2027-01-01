@@ -162,12 +162,17 @@ bench: engine-image
 	node scripts/bench-report.mjs
 	node scripts/check-readme.mjs --write
 
-.PHONY: check-readme gif
+.PHONY: check-readme gif og
 
 check-readme:
 	node scripts/check-readme.mjs --external
 
-# Records the demo as docs/demo.gif.
+# The picture a shared link shows.
+og:
+	npm run build -w web
+	node e2e/make-og.mjs
+
+# Records the demo as assets/demo.gif.
 gif:
 	npm run build -w web
 	node e2e/make-gif.mjs

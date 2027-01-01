@@ -1,4 +1,4 @@
-// Task 3.3: the four named stories, with the numbers of ENGINE E3.
+// The four named stories, with their hand-worked numbers.
 #include <gtest/gtest.h>
 
 #include <algorithm>

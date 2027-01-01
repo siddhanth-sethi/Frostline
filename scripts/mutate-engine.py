@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""TESTING T8: make each deliberate mistake alone and expect the tests to fail.
+"""Testing the tests: make each deliberate mistake alone and expect the tests to fail.
 
 Runs inside the dev image, on a copy of engine/, so the repo is never touched.
 """

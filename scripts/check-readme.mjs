@@ -1,4 +1,4 @@
-// TESTING T18: the README's links work, the files it names exist, and its benchmark table
+// The README's links work, the files it names exist, and its benchmark table
 // matches benchmarks.json. usage: node scripts/check-readme.mjs [--external] [--write]
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 
