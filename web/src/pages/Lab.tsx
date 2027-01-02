@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { REPO_URL } from '../data/links.ts';
+import { RUN_SERVER } from '../data/code.ts';
+import { RECORDING } from '../data/recording.ts';
 import { ServerBackend, type ServerStats } from '../engine/server.ts';
 import { follow, killed, type Crash } from '../lab/events.ts';
 import { RateChart } from '../lab/RateChart.tsx';
@@ -19,16 +20,37 @@ export interface LabProps {
   createBackend?: () => ServerBackend;
 }
 
+/** A real run of the server, killed in the middle of its traffic. It plays only when asked. */
+function Recording() {
+  const media = `${import.meta.env.BASE_URL}media/`;
+  return (
+    <figure className="stack recording">
+      <video
+        controls
+        preload="none"
+        playsInline
+        poster={`${media}crash.jpg`}
+        width={RECORDING.width}
+        height={RECORDING.height}
+        src={`${media}crash.mp4`}
+        aria-describedby="recording-words"
+      >
+        A recording of the engine being killed and recovering.
+      </video>
+      <figcaption id="recording-words" className="small quiet">
+        A real run on {RECORDING.date}, on {RECORDING.machine}. Traffic starts, the engine is killed while payments are
+        arriving, and it comes back by reading its log, with the same fingerprint for what it holds. There is no sound.
+      </figcaption>
+    </figure>
+  );
+}
+
 function Offline({ hasVideo }: { hasVideo: boolean }) {
   return (
     <div className="stack">
+      {hasVideo && <Recording />}
       <p>The lab runs on your own machine. It needs Docker.</p>
-      <pre className="code-block">{`git clone ${REPO_URL}.git && cd Frostline\nmake up    # then open http://localhost:8787/lab`}</pre>
-      {hasVideo && (
-        <video controls preload="none" width="100%" src={`${import.meta.env.BASE_URL}media/crash.mp4`}>
-          A recording of the engine being killed and recovering.
-        </video>
-      )}
+      <pre className="code-block">{RUN_SERVER}</pre>
     </div>
   );
 }
@@ -154,10 +176,7 @@ export function Lab({ hasApi = __HAS_API__, hasVideo = __HAS_VIDEO__, createBack
       <SiteHeader />
       <main className="page stack">
         <h1>Lab: the durable server</h1>
-        <p>
-          The server edition saves every payment to disk before answering. Here you can watch it take traffic, kill it,
-          and watch it come back.
-        </p>
+        <p>The website runs the engine in your browser. This is the server version, which saves every payment to disk.</p>
         {reachable === null && <p>Looking for the engine…</p>}
         {reachable === false && <Offline hasVideo={hasVideo} />}
         {reachable && <Live backend={backend} />}

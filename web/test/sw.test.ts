@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { expect, test, vi } from 'vitest';
-import { serviceWorkerSource } from '../sw-plugin.ts';
+import { LEFT_OUT, serviceWorkerSource } from '../sw-plugin.ts';
 
 // Runs the generated worker against a small stand-in for the browser's cache.
 function start(offline = false) {
@@ -66,4 +66,10 @@ test('leaves other sites, non-GET requests and the API alone', async () => {
   expect(await sw.get('/api/stats')).toBeUndefined();
   expect(await sw.get('/x', 'cors', 'POST')).toBeUndefined();
   expect(await sw.get('/x', 'cors', 'GET', 'https://other.example')).toBeUndefined();
+});
+
+test('the recording and the per-page copies are not downloaded ahead of time', () => {
+  const ahead = (file: string) => !LEFT_OUT.test(file);
+  expect(['media/crash.mp4', 'try.html', 'lab.html'].filter(ahead)).toEqual([]);
+  expect(['index.html', 'media/crash.jpg', 'theme.js'].filter(ahead)).toHaveLength(3);
 });

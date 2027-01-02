@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { readFileSync, statSync } from 'node:fs';
 import { MemoryRouter } from 'react-router';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { ServerBackend, type ServerStats } from '../../src/engine/server.ts';
@@ -67,6 +68,36 @@ describe('without an engine', () => {
   test('shows the recording if there is one', () => {
     open({ hasApi: false, hasVideo: true });
     expect(document.querySelector('video')).toHaveAttribute('src', expect.stringContaining('media/crash.mp4'));
+  });
+
+  test('says what the site and this version are, then the recording, then the commands', () => {
+    const { container } = open({ hasApi: false, hasVideo: true });
+    const sentences = screen.getByText(
+      'The website runs the engine in your browser. This is the server version, which saves every payment to disk.',
+    );
+    const video = container.querySelector('video')!;
+    const commands = screen.getByText(/git clone/);
+    expect(commands).toHaveTextContent('&& cd Frostline');
+    const after = (a: Node, b: Node) => a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING;
+    expect(after(sentences, video)).toBeTruthy();
+    expect(after(video, commands)).toBeTruthy();
+  });
+
+  test('the recording waits to be played, has a still picture and says where and when it was made', () => {
+    const { container } = open({ hasApi: false, hasVideo: true });
+    const video = container.querySelector('video')!;
+    expect(video.controls).toBe(true);
+    expect(video).not.toHaveAttribute('autoplay');
+    expect(video).toHaveAttribute('preload', 'none');
+    expect(video).toHaveAttribute('poster', expect.stringContaining('media/crash.jpg'));
+    expect(video).toHaveAccessibleDescription(/A real run on 2 January 2027, on Apple M4.*macOS 15\.5/);
+  });
+
+  test('the recording is an MP4 under 5 MB, with its still', () => {
+    const video = readFileSync('public/media/crash.mp4');
+    expect(video.subarray(4, 8).toString()).toBe('ftyp');
+    expect(video.length).toBeLessThan(5_000_000);
+    expect(statSync('public/media/crash.jpg').size).toBeGreaterThan(10_000);
   });
 
   test('says the same when the API does not answer', async () => {
