@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { RUN_SERVER } from '../data/code.ts';
 import { RECORDING } from '../data/recording.ts';
 import { ServerBackend, type ServerStats } from '../engine/server.ts';
-import { follow, killed, type Crash } from '../lab/events.ts';
+import { follow, killed, STALE_COUNT, type Crash } from '../lab/events.ts';
 import { RateChart } from '../lab/RateChart.tsx';
 import { Button } from '../ui/Button.tsx';
 import { LedgerTable } from '../ui/LedgerTable.tsx';
@@ -40,6 +40,7 @@ function Recording() {
       <figcaption id="recording-words" className="small quiet">
         A real run on {RECORDING.date}, on {RECORDING.machine}. Traffic starts, the engine is killed while payments are
         arriving, and it comes back by reading its log, with the same fingerprint for what it holds. There is no sound.
+        <span className="block">The count shown at the kill was up to half a second old, so it came back with more.</span>
       </figcaption>
     </figure>
   );
@@ -103,7 +104,7 @@ function Live({ backend }: { backend: ServerBackend }) {
   const doCrash = act(async () => {
     const payments = last.current?.payments ?? 0;
     crash.current = { at: Date.now(), payments, startedMs: last.current?.startedMs ?? 0, seenDown: false };
-    setLog((l) => [killed(payments), ...l]);
+    setLog((l) => [killed(payments), STALE_COUNT, ...l]);
     await backend.crash();
   });
 

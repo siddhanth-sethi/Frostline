@@ -93,6 +93,13 @@ describe('without an engine', () => {
     expect(video).toHaveAccessibleDescription(/A real run on 2 January 2027, on Apple M4.*macOS 15\.5/);
   });
 
+  test('says under the recording why it came back with more than it was killed at', () => {
+    const { container } = open({ hasApi: false, hasVideo: true });
+    const line = screen.getByText('The count shown at the kill was up to half a second old, so it came back with more.');
+    expect(container.querySelector('video')!.compareDocumentPosition(line) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(container.querySelector('video')).toHaveAccessibleDescription(/up to half a second old/);
+  });
+
   test('the recording is an MP4 under 5 MB, with its still', () => {
     const video = readFileSync('public/media/crash.mp4');
     expect(video.subarray(4, 8).toString()).toBe('ftyp');
@@ -123,6 +130,10 @@ describe('with an engine', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Stop traffic' }));
     fireEvent.click(screen.getByRole('button', { name: 'Crash the engine' }));
     expect(screen.getByText('Killed at 1,000 payments')).toBeInTheDocument();
+    // Said with the count it is about, as soon as it is shown.
+    expect(screen.getByText('Killed at 1,000 payments').nextSibling).toHaveTextContent(
+      'That count is up to half a second old, so the engine can come back with more.',
+    );
     expect(fetch).toHaveBeenCalledWith('/api/demo/crash', { method: 'POST' });
     expect(fetch).toHaveBeenCalledWith('/api/sim/stop', { method: 'POST' });
     expect(fetch).toHaveBeenCalledWith('/api/sim/start', expect.objectContaining({ method: 'POST' }));
@@ -134,7 +145,7 @@ describe('with an engine', () => {
     events.send({ ...STATS, payments: 1500, startedMs: 200, recovery: { payments: 1500, millis: 9, tornBytes: 0, verified: true } });
     expect(screen.getByText(/^Back in \d+\.\d s\. 1,500 payments\. Hash matches\.$/)).toBeInTheDocument();
     expect(screen.getAllByRole('listitem').map((li) => li.textContent?.split(' ')[0])).toEqual([
-      'Back', 'Recovering', 'Killed',
+      'Back', 'Recovering', 'Killed', 'That',
     ]);
     view.unmount();
     expect(events.closed).toBe(true);

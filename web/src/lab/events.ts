@@ -28,3 +28,5 @@ export function follow(crash: Crash, stats: Pick<ServerStats, 'state' | 'payment
 }
 
 export const killed = (payments: number) => `Killed at ${count(payments)} payments`;
+/** The page hears the count twice a second, so traffic has moved on by the time of the press. */
+export const STALE_COUNT = 'That count is up to half a second old, so the engine can come back with more.';

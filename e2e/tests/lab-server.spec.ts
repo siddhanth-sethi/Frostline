@@ -12,6 +12,7 @@ test('start traffic, crash the engine and watch it come back with its hash intac
   // Killed in the middle of the traffic, as a real crash would be.
   await page.getByRole('button', { name: 'Crash the engine' }).click();
   await expect(page.getByText(/^Killed at [\d,]+ payments$/)).toBeVisible();
+  await expect(page.getByText('That count is up to half a second old, so the engine can come back with more.')).toBeVisible();
   await expect(page.getByText(/^Back in \d+\.\d s\. [\d,]+ payments\. Hash matches\.$/)).toBeVisible({ timeout: 60_000 });
   // Traffic started again adds new payments; it does not repeat the ones already saved.
   const after = Number((await saved.innerText()).replaceAll(',', ''));
