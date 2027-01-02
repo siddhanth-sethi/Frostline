@@ -8,8 +8,10 @@ for (const path of [...PAGES, 'demo?step=6']) {
     await settled(page, path);
     if (path.includes('step=')) await atStep(page, 6);
     const expected = await page.evaluate(() => {
-      const all = [...document.querySelectorAll<HTMLElement>('a[href], button:not(:disabled), input, select, textarea, [tabindex="0"]')]
-        .filter((el) => el.offsetParent !== null || el.getClientRects().length > 0);
+      const all = [...document.querySelectorAll<HTMLElement>('a[href], button:not(:disabled), input, select, textarea, summary, [tabindex="0"]')]
+        .filter((el) => el.offsetParent !== null || el.getClientRects().length > 0)
+        // Tab stops once in a radio group, on the chosen one; theme.spec covers the arrow keys.
+        .filter((el) => !(el instanceof HTMLInputElement && el.type === 'radio' && !el.checked));
       all.forEach((el, i) => (el.dataset.order = String(i)));
       return all.length;
     });

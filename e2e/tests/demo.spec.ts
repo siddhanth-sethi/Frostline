@@ -28,7 +28,7 @@ test('the full demo by keyboard only', async ({ page }) => {
 test('the amounts on screen at step 6 match the hand-worked ones', async ({ page }) => {
   await page.goto('demo?step=6');
   await atStep(page, 6);
-  const totals = page.getByRole('complementary', { name: 'Totals' });
+  const totals = page.getByRole('region', { name: 'Totals' });
   await expect(totals).toContainText('Freeze every account₹1,73,000');
   await expect(totals).toContainText('Hold only the stolen₹30,000');
   await expect(totals).toContainText('Withdrawn₹20,000');

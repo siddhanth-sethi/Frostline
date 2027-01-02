@@ -6,6 +6,7 @@ for (const path of PAGES) {
     const response = await page.goto(path);
     expect(response!.status()).toBe(200);
     await expect(page.getByRole('heading', { level: 1 })).toBeAttached();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', /^(light|dark)$/);
     await settled(page, path);
   });
 }
@@ -24,5 +25,5 @@ test('the engine loads and the demo runs to step 6 with the right amounts', asyn
     await page.getByRole('button', { name: step === 5 ? 'Report the fraud' : 'Next step' }).click();
     await atStep(page, step);
   }
-  await expect(page.getByRole('complementary', { name: 'Totals' })).toContainText('Hold only the stolen₹30,000');
+  await expect(page.getByRole('region', { name: 'Totals' })).toContainText('Hold only the stolen₹30,000');
 });

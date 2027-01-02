@@ -1,4 +1,4 @@
-// Screenshots of six states at both widths. A difference over 0.5% fails.
+// Screenshots of six states at both widths, in both themes. A difference over 0.5% fails.
 // Run with `make visual`; after a deliberate change, `make visual-update`.
 import { atStep, expect, settled, test } from './support';
 
@@ -11,21 +11,24 @@ const STATES = [
   { name: 'check', path: 'check' },
 ];
 
-for (const width of [1440, 390]) {
-  for (const state of STATES) {
-    test(`${state.name} at ${width}px`, async ({ page }) => {
-      await page.emulateMedia({ reducedMotion: 'reduce' });
-      await page.setViewportSize({ width, height: 900 });
-      await page.goto(state.path);
-      await settled(page, state.path);
-      if (state.path.includes('step=')) await atStep(page, Number(state.path.split('=')[1]));
-      await expect(page).toHaveScreenshot(`${state.name}-${width}.png`, {
-        fullPage: true,
-        maxDiffPixelRatio: 0.005,
-        // These change from run to run: the running counters and the measured trace time.
-        mask: [page.locator('header .counters'), page.locator('.benchmarks'), ...(state.path === 'demo?step=8' ? [page.locator('.stepbar [aria-live]')] : [])],
-        maskColor: '#d9d9d9',
+for (const theme of ['light', 'dark'] as const) {
+  for (const width of [1440, 390]) {
+    for (const state of STATES) {
+      const file = `${state.name}-${width}${theme === 'dark' ? '-dark' : ''}.png`;
+      test(`${state.name} at ${width}px, ${theme}`, async ({ page }) => {
+        await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: theme });
+        await page.setViewportSize({ width, height: 900 });
+        await page.goto(state.path);
+        await settled(page, state.path);
+        if (state.path.includes('step=')) await atStep(page, Number(state.path.split('=')[1]));
+        await expect(page).toHaveScreenshot(file, {
+          fullPage: true,
+          maxDiffPixelRatio: 0.005,
+          // These change from run to run: the running counters and the measured trace time.
+          mask: [page.locator('header .counters'), page.locator('.benchmarks'), ...(state.path === 'demo?step=8' ? [page.locator('.stepbar [aria-live]')] : [])],
+          maskColor: theme === 'dark' ? '#41413f' : '#cbcbc5',
+        });
       });
-    });
+    }
   }
 }

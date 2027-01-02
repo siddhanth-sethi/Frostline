@@ -49,7 +49,10 @@ export const PAGES = ['', 'demo', 'proof', 'check', 'lab'];
 
 /** Waits until a page has finished working things out. */
 export async function settled(page: Page, path: string) {
-  if (path === '') await expect(page.getByRole('table', { name: /Official example 1/ })).toBeVisible();
+  if (path === '') {
+    await expect(page.getByRole('table', { name: /Official example 1/ })).toBeVisible();
+    await expect(page.getByRole('img', { name: /A block standing for ₹1,73,000/ })).toBeVisible();
+  }
   if (path === 'proof') await expect(page.getByRole('heading', { name: 'The rule matters' })).toBeVisible();
   if (path.startsWith('demo')) await expect(page.getByTestId('payments')).toContainText('payments');
   await page.evaluate(() => document.fonts.ready);

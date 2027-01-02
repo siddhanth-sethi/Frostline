@@ -50,13 +50,17 @@ test('reads an Excel file chosen from disk', async ({ page }) => {
 
 test('the statement never leaves the tab, and leaving forgets it', async ({ page }) => {
   await page.goto('check');
+  // The theme is the one thing the site saves. Choose one, so that there is something to allow.
+  await page.getByRole('radio', { name: 'Dark' }).check();
   const sent: string[] = [];
   page.context().on('request', (r) => {
     if (r.method() !== 'GET' || r.postData() !== null || r.url().includes('700000000003')) sent.push(r.url());
   });
   await pickFromSample(page);
   expect(sent).toEqual([]);
-  expect(await page.evaluate(() => localStorage.length + sessionStorage.length + document.cookie.length)).toBe(0);
+  expect(await page.evaluate(() => Object.keys(localStorage))).toEqual(['frostline-theme']);
+  expect(await page.evaluate(() => localStorage.getItem('frostline-theme'))).toBe('dark');
+  expect(await page.evaluate(() => sessionStorage.length + document.cookie.length)).toBe(0);
   await page.getByRole('link', { name: 'Proof' }).click();
   await expect(page.getByRole('heading', { name: /two official examples/ })).toBeVisible();
   await page.goBack();
