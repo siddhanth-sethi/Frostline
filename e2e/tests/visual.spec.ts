@@ -26,8 +26,9 @@ for (const theme of ['light', 'dark'] as const) {
         await expect(page).toHaveScreenshot(file, {
           fullPage: true,
           maxDiffPixelRatio: 0.005,
-          // These change from run to run: the running counters and the measured trace times.
-          mask: [page.locator('header .counters'), page.locator('.benchmarks'), page.getByTestId('measured'), ...(state.path === 'demo?step=8' ? [page.locator('.stepbar [aria-live]')] : [])],
+          // These change from run to run: the running counters, the measured trace times and
+          // the video player's own spinner (recording.spec looks at the player).
+          mask: [page.locator('header .counters'), page.locator('.benchmarks'), page.getByTestId('measured'), page.locator('video'), ...(state.path === 'demo?step=8' ? [page.locator('.stepbar [aria-live]')] : [])],
           maskColor: theme === 'dark' ? '#41413f' : '#cbcbc5',
         });
       });
