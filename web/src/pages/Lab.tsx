@@ -23,7 +23,7 @@ function Offline({ hasVideo }: { hasVideo: boolean }) {
   return (
     <div className="stack">
       <p>The lab runs on your own machine. It needs Docker.</p>
-      <pre className="code-block">{`git clone ${REPO_URL}.git && cd frostline\nmake up    # then open http://localhost:8787/lab`}</pre>
+      <pre className="code-block">{`git clone ${REPO_URL}.git && cd Frostline\nmake up    # then open http://localhost:8787/lab`}</pre>
       {hasVideo && (
         <video controls preload="none" width="100%" src={`${import.meta.env.BASE_URL}media/crash.mp4`}>
           A recording of the engine being killed and recovering.
