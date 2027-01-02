@@ -81,7 +81,7 @@ export function StolenBlock({ createBackend }: { createBackend?: BackendFactory 
   const shifts = [value, 0, -value];
 
   return (
-    <div className="block">
+    <div className="money-block">
       <svg
         className="block-art"
         viewBox="0 0 1000 1000"

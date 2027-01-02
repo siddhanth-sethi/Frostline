@@ -112,3 +112,15 @@ test('at 1440px the story trail fits without scrolling', async ({ page }) => {
   await atStep(page, 6);
   await expect.poll(() => page.locator('.trail-scroll').evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
 });
+
+// The heading is two lines of its own, and they start where the text under them starts.
+for (const width of [390, 768, 900, 1440]) {
+  test(`the home heading lines up with its text at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('./');
+    const edge = async (selector: string) => (await page.locator(selector).first().boundingBox())!.x;
+    const text = await edge('.home-top p');
+    expect(await edge('.home-top h1 > span')).toBeCloseTo(text, 0);
+    expect(await edge('.home-top h1 > span:nth-child(2)')).toBeCloseTo(text, 0);
+  });
+}

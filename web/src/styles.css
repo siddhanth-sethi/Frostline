@@ -709,7 +709,7 @@
       grid-template-columns: minmax(0, 43fr) minmax(0, 57fr);
     }
   }
-  .block {
+  .money-block {
     width: 100%;
     max-width: 34rem;
     margin-inline: auto;
