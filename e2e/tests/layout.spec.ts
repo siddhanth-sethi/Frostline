@@ -82,6 +82,10 @@ test('on a phone the running counts have a line of their own', async ({ page }) 
   const width = async () => (await counters.boundingBox())!.width;
   const header = (await page.locator('header').boundingBox())!.width;
   expect(await width()).toBeGreaterThan(header - 40);
+  // The counts always start on the line under the label, however long they are.
+  const label = (await counters.getByText('Simulated UPI traffic').boundingBox())!;
+  const payments = (await page.getByTestId('payments').boundingBox())!;
+  expect(payments.y).toBeGreaterThanOrEqual(label.y + label.height - 1);
 });
 
 test('on a phone the trail is a list by layer', async ({ page }) => {

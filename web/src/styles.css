@@ -1155,6 +1155,10 @@
   .counters {
     flex-basis: 100%;
   }
+  /* And the counts one of their own below the label, or they wrap only once they grow long. */
+  .counters > :first-child {
+    flex-basis: 100%;
+  }
 }
 
 .print-only {
