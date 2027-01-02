@@ -39,7 +39,7 @@ Both official examples match to the paisa. The [Proof page](https://siddhanth-se
 
 You do not have to take the numbers on trust.
 
-- **Try it page** (`/try` on the site): type your own payments, and run 1,000 random checks that compare the C++ engine with a second, much simpler version in TypeScript that replays every payment one by one (`web/src/tryit/replay.ts`).
+- **[Try it page](https://siddhanth-sethi.github.io/Frostline/try)**: type your own payments, and run 1,000 random checks that compare the C++ engine with a second, much simpler version in TypeScript that replays every payment one by one (`web/src/tryit/replay.ts`).
 - **[Proof page](https://siddhanth-sethi.github.io/Frostline/proof)**: the two official examples, recomputed in your browser.
 - **[Test runs](https://github.com/siddhanth-sethi/Frostline/actions)**: every push is tested in public.
 - **On your machine**, with Docker:
