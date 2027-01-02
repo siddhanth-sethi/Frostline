@@ -17,6 +17,11 @@ How much of the ₹8,900 left is stolen? Depending on the rule: ₹0, ₹900 or 
 Someone has to pick a rule and apply it across many accounts before the thief takes out the cash.
 The government's own procedure shows this being done by hand, and its worked example begins with all three first holds wrong.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/home-dark.png">
+  <img src="assets/home.png" alt="The home page: a block standing for the money in the accounts a scam touched, with the stolen 30,000 rupees pulled out of the middle">
+</picture>
+
 ## The official example
 
 Three victims (A, B, C) pay into one account. These are the figures from the [Home Ministry SOP for NCRP-CFCFRMS, Annexure V (PDF)](https://cdnbbsr.s3waas.gov.in/s3ec03936824c0191953647ec609b4f49b/uploads/2026/06/2026061955.pdf), recomputed by the engine:

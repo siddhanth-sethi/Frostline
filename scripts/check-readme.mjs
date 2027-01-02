@@ -33,7 +33,8 @@ const problems = [];
 const current = readme.slice(readme.indexOf(START) + START.length, readme.indexOf(END)).trim();
 if (current !== table) problems.push('the benchmark table differs from web/public/benchmarks.json');
 
-const links = [...readme.matchAll(/\]\(([^)\s]+)\)/g)].map((m) => m[1]);
+// Markdown links, and the files that pictures written as HTML point at.
+const links = [...readme.matchAll(/\]\(([^)\s]+)\)|(?:src|srcset)="([^"\s]+)"/g)].map((m) => m[1] ?? m[2]);
 // Paths written as code, such as `engine/src/trace.cpp`.
 const named = [...readme.matchAll(/`((?:[\w.-]+\/)+[\w.-]+\.\w+)`/g)].map((m) => m[1]);
 for (const path of [...links.filter((l) => !/^(https?:|#|mailto:)/.test(l)), ...named]) {
