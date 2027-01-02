@@ -44,10 +44,10 @@ test('headings and large amounts use Space Grotesk, the rest Inter', async ({ pa
   await page.goto('demo?step=6');
   const total = page.getByRole('region', { name: 'Totals' }).locator('.amount').first();
   await expect(total).toHaveText('₹1,73,000');
-  await expect(total).toHaveCSS('font-family', /^"Space Grotesk Variable"/);
+  await expect(total).toHaveCSS('font-family', /^"?Space Grotesk Variable"?,/);
   await expect(total).toHaveCSS('font-variant-numeric', 'tabular-nums');
-  await expect(page.getByRole('heading', { level: 2 }).first()).toHaveCSS('font-family', /^"Space Grotesk Variable"/);
-  await expect(page.locator('body')).toHaveCSS('font-family', /^"Inter Variable"/);
+  await expect(page.getByRole('heading', { level: 2 }).first()).toHaveCSS('font-family', /^"?Space Grotesk Variable"?,/);
+  await expect(page.locator('body')).toHaveCSS('font-family', /^"?Inter Variable"?,/);
 });
 
 // A width in ch shrinks while the body font is still on its way, and a line that only just fits

@@ -265,8 +265,10 @@
     min-height: 44px;
     cursor: pointer;
   }
-  .theme input:checked {
-    accent-color: var(--ink);
+  /* Safari does not count focus moved by the arrow keys as visible, so ring any focused choice. */
+  .theme input:focus {
+    outline: 3px solid var(--ring);
+    outline-offset: 3px;
   }
   .theme label:has(input:checked) {
     color: var(--ink);

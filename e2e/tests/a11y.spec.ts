@@ -54,7 +54,7 @@ for (const theme of ['light', 'dark'] as const) {
   });
 }
 
-test('the block on the home page works from the keyboard', async ({ page }) => {
+test('the block on the home page works from the keyboard', async ({ page, browserName }) => {
   await page.goto('./');
   await settled(page, '');
   const slider = page.getByRole('slider', { name: 'Pull out the stolen money' });
@@ -66,7 +66,8 @@ test('the block on the home page works from the keyboard', async ({ page }) => {
   await expect(slider).toHaveValue('100');
   await page.keyboard.press('Home');
   await expect(slider).toHaveValue('0');
-  await page.keyboard.press('Tab');
+  // Safari's Tab key passes over buttons; Option with Tab reaches everything.
+  await page.keyboard.press(browserName === 'webkit' ? 'Alt+Tab' : 'Tab');
   await expect(page.getByRole('button', { name: 'Reset' })).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(slider).toHaveValue('42');

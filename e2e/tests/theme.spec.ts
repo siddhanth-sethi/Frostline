@@ -1,5 +1,5 @@
 // Light, Dark and System: no flash on load, the choice is kept, and it works from the keyboard.
-import { atStep, expect, test } from './support';
+import { atStep, expect, settled, test } from './support';
 
 const html = 'html';
 
@@ -26,6 +26,7 @@ test.describe('with the system set to light', () => {
 
   test('a choice is kept under one key, and System follows the system', async ({ page }) => {
     await page.goto('./');
+    await settled(page, ''); // a reload must not cut the engine off half way through loading
     const group = page.getByRole('group', { name: 'Theme' });
     await expect(group.getByRole('radio', { name: 'System' })).toBeChecked();
     expect(await page.evaluate(() => localStorage.length)).toBe(0);
