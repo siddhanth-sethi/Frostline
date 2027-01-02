@@ -45,8 +45,9 @@ test('sample, pick, result, request: hold 900 and release 11,550', async () => {
   await waitFor(() => expect(letter.value).toContain('account ending 4821. Complaint number: C-1.'));
   expect(screen.getByTestId('printed-letter').textContent).toBe(letter.value);
   expect(screen.getAllByText(/not legal advice/).length).toBeGreaterThan(0);
-  // Nothing is kept in the browser.
-  expect(localStorage.length + sessionStorage.length).toBe(0);
+  // Nothing is kept in the browser. The theme is the one thing the site may save.
+  expect(Object.keys(localStorage).filter((key) => key !== 'frostline-theme')).toEqual([]);
+  expect(sessionStorage.length).toBe(0);
   expect(container.querySelector('img')).toBeNull();
 });
 
@@ -143,4 +144,46 @@ test('reads a chosen file', async () => {
   const file = new File(['Date,Narration,Debit,Credit,Balance\n1/1/2026,from a file,,5,5'], 's.csv');
   fireEvent.change(screen.getByLabelText(/Statement file/), { target: { files: [file] } });
   expect(await screen.findByRole('list', { name: 'Incoming payments' })).toHaveTextContent('from a file');
+});
+
+test('lists what needs fixing, and each line goes to its field', async () => {
+  open();
+  await pickDisputed();
+  expect(screen.queryByRole('heading', { name: 'Fix these first' })).toBeNull();
+  fireEvent.change(screen.getByLabelText(/bank says is disputed/), { target: { value: '901' } });
+  fireEvent.change(screen.getByLabelText(/Last 4 digits/), { target: { value: '12' } });
+  const summary = screen.getByRole('region', { name: 'Fix these first' });
+  const [amount, digits] = within(summary).getAllByRole('link');
+  expect(amount).toHaveTextContent(/^Disputed amount on .+: Enter an amount up to the credit itself\.$/);
+  fireEvent.click(amount);
+  expect(screen.getByLabelText(/bank says is disputed/)).toHaveFocus();
+  fireEvent.click(digits);
+  expect(screen.getByLabelText(/Last 4 digits/)).toHaveFocus();
+});
+
+test('a file that cannot be read is listed too', async () => {
+  open();
+  paste('nothing useful');
+  const summary = await screen.findByRole('region', { name: 'Fix these first' });
+  fireEvent.click(within(summary).getAllByRole('link')[0]);
+  expect(screen.getByLabelText(/Statement file/)).toHaveFocus();
+});
+
+test('shows what was entered, with a link back to change each part', async () => {
+  const { container } = open();
+  await pickDisputed();
+  const entries = () => [...container.querySelectorAll('.entries > div')].map((d) => d.textContent);
+  expect(entries().slice(2)).toEqual(['Account endingLeft outEdit account ending', 'Complaint numberLeft outEdit complaint number']);
+  expect(entries()[1]).toMatch(/^Disputed payment.+₹900Edit disputed payment$/);
+  fireEvent.change(screen.getByLabelText(/Last 4 digits/), { target: { value: '4821' } });
+  expect(entries()[2]).toBe('Account ending4821Edit account ending');
+  for (const [name, field] of [
+    ['Edit statement', /Statement file/],
+    ['Edit disputed payment', /700000000003/],
+    ['Edit account ending', /Last 4 digits/],
+    ['Edit complaint number', /Complaint number/],
+  ] as const) {
+    fireEvent.click(screen.getByRole('link', { name }));
+    expect(screen.getByLabelText(field)).toHaveFocus();
+  }
 });

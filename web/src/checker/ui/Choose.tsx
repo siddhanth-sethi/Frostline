@@ -52,22 +52,23 @@ export function Choose({
         autoComplete="off"
         onChange={(e) => setSearch(e.target.value)}
       />
-      <ul className="stack" aria-label="Incoming payments">
+      <ul className="picks" aria-label="Incoming payments">
         {shown.map(({ entry, index }) => (
           <li key={index}>
-            <label className="row">
+            <label>
               <input
+                id={`pick-${index}`}
                 type="checkbox"
                 checked={picked.has(index)}
                 disabled={!picked.has(index) && picked.size >= MAX_PICKS}
                 onChange={(e) => set(index, e.target.checked ? '' : null)}
-                style={{ width: 20, height: 20 }}
               />
               <span>{describe(entry)}</span>
             </label>
             {picked.has(index) && (
-              <div style={{ maxWidth: 360, marginLeft: 32 }}>
+              <div>
                 <TextInput
+                  id={`amount-${index}`}
                   label="Amount the bank says is disputed (optional)"
                   inputMode="decimal"
                   autoComplete="off"

@@ -11,7 +11,9 @@ import { Choose, type Picked } from '../checker/ui/Choose.tsx';
 import { Checks, Columns } from '../checker/ui/Columns.tsx';
 import { Outcome } from '../checker/ui/Outcome.tsx';
 import { Request } from '../checker/ui/Request.tsx';
+import { Entries, ErrorSummary, type Problem } from '../checker/ui/Summary.tsx';
 import { useBackend, type BackendFactory } from '../engine/useBackend.ts';
+import { formatPaise } from '../lib/money.ts';
 import { Button } from '../ui/Button.tsx';
 import { TextInput } from '../ui/fields.tsx';
 import { Notice } from '../ui/Notice.tsx';
@@ -126,6 +128,15 @@ function Checker({ createBackend, createParser, onReset }: CheckProps & { onRese
         })
       : '';
 
+  const problems: Problem[] = [];
+  if (error) problems.push({ field: 'statement-file', text: `Statement: ${error}` });
+  if (built && !built.ok) problems.push({ field: 'columns', text: `Columns: ${built.error}` });
+  for (const [index, message] of errors) {
+    const date = formatDate(statement!.entries[index].date);
+    problems.push({ field: `amount-${index}`, text: `Disputed amount on ${date}: ${message}` });
+  }
+  if (badLast4) problems.push({ field: 'last4', text: 'Last 4 digits: enter four digits, or leave it empty.' });
+
   return (
     <>
       <section className="section stack no-print" aria-labelledby="step-1">
@@ -135,7 +146,7 @@ function Checker({ createBackend, createParser, onReset }: CheckProps & { onRese
         {error && <Notice role="alert">{error}</Notice>}
         {built && <Checks built={built} />}
         {headers && (
-          <details open={!built?.ok}>
+          <details id="columns" open={!built?.ok}>
             <summary>Check the columns</summary>
             <Columns headers={headers} mapping={mapping} onChange={remap} />
           </details>
@@ -153,8 +164,9 @@ function Checker({ createBackend, createParser, onReset }: CheckProps & { onRese
         <section className="section stack no-print" aria-labelledby="step-2">
           <h2 id="step-2">2. Pick the disputed payment</h2>
           <Choose entries={statement.entries} picked={picked} errors={errors} onPick={setPicked} />
-          <div className="row" style={{ alignItems: 'flex-start' }}>
+          <div className="row pair" style={{ alignItems: 'flex-start' }}>
             <TextInput
+              id="last4"
               label="Last 4 digits of your account (optional)"
               inputMode="numeric"
               maxLength={4}
@@ -164,6 +176,7 @@ function Checker({ createBackend, createParser, onReset }: CheckProps & { onRese
               onChange={(e) => setLast4(e.target.value)}
             />
             <TextInput
+              id="complaint"
               label="Complaint number (optional)"
               autoComplete="off"
               value={complaint}
@@ -173,10 +186,24 @@ function Checker({ createBackend, createParser, onReset }: CheckProps & { onRese
         </section>
       )}
 
+      <ErrorSummary problems={problems} />
+
       {result && statement && (
         <>
           <section className="section stack" aria-labelledby="step-3">
             <h2 id="step-3">3. Result</h2>
+            <Entries
+              entries={[
+                { name: 'Statement', value: `${statement.entries.length.toLocaleString('en-IN')} rows read`, field: 'statement-file' },
+                {
+                  name: 'Disputed payment',
+                  value: picks.map((p) => `${formatDate(statement.entries[p.index].date)}, ${formatPaise(p.amount)}`).join('; '),
+                  field: `pick-${picks[0]?.index}`,
+                },
+                { name: 'Account ending', value: (!badLast4 && last4) || 'Left out', field: 'last4' },
+                { name: 'Complaint number', value: complaint.trim() || 'Left out', field: 'complaint' },
+              ]}
+            />
             <Outcome entries={statement.entries} result={result} />
           </section>
           {result.release > 0 && (
@@ -205,12 +232,14 @@ export function Check(props: CheckProps) {
   return (
     <>
       <SiteHeader />
-      <main className="page stack">
-        <h1>Check a frozen account</h1>
-        <p className="no-print">
-          Your file stays in this tab. Nothing is uploaded. You can switch off your internet and it still works.
-        </p>
-        <Checker key={round} {...props} onReset={restart} />
+      <main className="page">
+        <div className="column stack">
+          <h1>Check a frozen account</h1>
+          <p className="no-print">
+            Your file stays in this tab. Nothing is uploaded. You can switch off your internet and it still works.
+          </p>
+          <Checker key={round} {...props} onReset={restart} />
+        </div>
       </main>
     </>
   );

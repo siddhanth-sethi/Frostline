@@ -52,7 +52,7 @@ export function Checks({ built }: { built: Built }) {
     <div className="stack">
       {!built.ok && <Notice role="alert">{built.error}</Notice>}
       {built.ok && (
-        <Notice>
+        <Notice tone={mismatches.length === 0 && problems.length === 0 ? 'good' : 'warn'}>
           {built.statement.entries.length.toLocaleString('en-IN')} rows read.
           {built.statement.reversed && ' The file listed the newest first, so it was turned round.'}
           {mismatches.length === 0 && ' Every balance follows from the one before.'}

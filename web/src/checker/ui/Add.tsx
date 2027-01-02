@@ -10,6 +10,7 @@ export function Add({ onSource, busy }: { onSource: (s: Source) => void; busy: b
   return (
     <div className="stack">
       <FileDrop
+        id="statement-file"
         label="Statement file (CSV or Excel)"
         accept=".csv,.tsv,.txt,.xlsx,.xls,.pdf"
         onFile={(file) => void file.arrayBuffer().then((bytes) => onSource({ kind: 'file', name: file.name, bytes }))}

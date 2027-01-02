@@ -1,5 +1,6 @@
 // Step 3: the figures and the rows behind them.
 import { Amount } from '../../ui/Amount.tsx';
+import { Dash } from '../../ui/Dash.tsx';
 import { LedgerTable } from '../../ui/LedgerTable.tsx';
 import { Notice } from '../../ui/Notice.tsx';
 import type { Calculation } from '../calc.ts';
@@ -11,8 +12,8 @@ const SHOWN = 500;
 function Figure({ label, paise, disputed }: { label: string; paise: number; disputed?: boolean }) {
   return (
     <div>
-      <p className="small quiet">{label}</p>
-      <p className="big-amount">
+      <p>{label}</p>
+      <p className="metric">
         <Amount paise={paise} stolen={disputed} />
       </p>
     </div>
@@ -20,10 +21,10 @@ function Figure({ label, paise, disputed }: { label: string; paise: number; disp
 }
 
 export function Outcome({ entries, result }: { entries: Entry[]; result: Calculation }) {
-  const money = (paise: number) => (paise ? <Amount paise={paise} /> : '');
+  const money = (paise: number) => (paise ? <Amount paise={paise} /> : <Dash meaning="None" />);
   return (
     <div className="stack">
-      <div className="row" style={{ gap: 40, alignItems: 'flex-start' }}>
+      <div className="strip strip-2">
         <Figure label="Balance" paise={result.balance} />
         <Figure label="Disputed" paise={result.disputed} disputed />
         <Figure label="Ask to hold" paise={result.hold} disputed />
@@ -55,12 +56,14 @@ export function Outcome({ entries, result }: { entries: Entry[]; result: Calcula
             key: index,
             stolen: disputed > 0,
             cells: [
-              formatDate(e.date),
+              <span key="date" className="amount">
+                {formatDate(e.date)}
+              </span>,
               e.details,
               money(e.credit),
               money(e.debit),
               <Amount key="b" paise={e.balance} />,
-              disputed ? <Amount key="d" paise={disputed} stolen /> : '',
+              disputed ? <Amount key="d" paise={disputed} stolen /> : <Dash key="d" meaning="None" />,
             ],
           };
         })}
