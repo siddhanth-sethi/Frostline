@@ -5,15 +5,18 @@ import { formatPaise } from '../lib/money.ts';
 import { Amount } from '../ui/Amount.tsx';
 import type { TrailNode } from './layout.ts';
 
-export function titleOf(n: TrailNode): string {
+/** Made-up names, unless the page has names of its own. */
+export type NameOf = (no: number) => string;
+
+export function titleOf(n: TrailNode, name: NameOf = nameOf): string {
   if (n.kind === 'group') return `${n.count} more accounts`;
   if (n.kind === 'cash') return 'Withdrawn as cash';
-  return nameOf(n.no!);
+  return name(n.no!);
 }
 
 /** `marked` is false before the fraud is reported: the bank cannot see anything yet. */
-export function spoken(n: TrailNode, marked: boolean): string {
-  const name = titleOf(n);
+export function spoken(n: TrailNode, marked: boolean, nameFor: NameOf = nameOf): string {
+  const name = titleOf(n, nameFor);
   if (n.kind === 'victim') return `${name}, ${marked ? 'reported' : 'paid'} ${formatPaise(n.reported)}`;
   if (n.kind === 'cash') return `${name}, ${formatPaise(marked ? n.stolen : n.reported)}${marked ? ' stolen' : ''}`;
   if (!marked) return `${name}, balance ${formatPaise(n.balance)}`;

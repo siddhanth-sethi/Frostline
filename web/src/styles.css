@@ -868,6 +868,117 @@
     }
   }
 
+  /* Try it: one row to a payment, as many fields across as there is room for. */
+  .entries-list > li {
+    container-type: inline-size; /* the row is laid out by its own width, which grows with the text */
+    padding: 12px 8px;
+    border-bottom: 1px solid var(--line);
+  }
+  .entries-list > li + li {
+    margin-top: 0;
+  }
+  .entries-list > li:first-child {
+    border-top: 1px solid var(--line);
+  }
+  .entry {
+    display: grid;
+    gap: 8px 12px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+  .openings {
+    max-width: 40rem;
+  }
+  .entry .field-control {
+    width: 100%;
+  }
+  .entry-end {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  /* One line across when there is room, with the ends level with the boxes beside them. */
+  @container (min-width: 30rem) {
+    .openings .entry {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+    }
+    .openings .entry-end {
+      margin-top: calc(1.25rem + 6px);
+    }
+  }
+  @container (min-width: 56rem) {
+    .payments .entry {
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 9rem) auto auto;
+    }
+    .payments .entry-end {
+      margin-top: calc(1.25rem + 6px);
+    }
+  }
+  .check {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    font-size: 0.875rem;
+    cursor: pointer;
+  }
+  .check input {
+    flex: none;
+    width: 20px;
+    height: 20px;
+  }
+  .rules {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 24px;
+    min-width: 0;
+  }
+  .rules legend {
+    float: left;
+    width: 100%;
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    font-weight: 600;
+  }
+  .rules label:has(input:checked) {
+    font-weight: 650;
+  }
+  .checks-start {
+    align-items: flex-start;
+  }
+  .checks-start > .btn {
+    margin-top: calc(1.25rem + 6px);
+  }
+  /* Drawn here, since a browser's own bar comes in its own colours. */
+  progress {
+    appearance: none;
+    display: block;
+    width: 100%;
+    max-width: 28rem;
+    height: 8px;
+    border: 0;
+    background: var(--line);
+  }
+  progress::-webkit-progress-bar {
+    background: var(--line);
+  }
+  progress::-webkit-progress-value {
+    background: var(--ink);
+  }
+  progress::-moz-progress-bar {
+    background: var(--ink);
+  }
+  .links li {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    border-bottom: 1px solid var(--line);
+    max-width: 28rem;
+  }
+  .links li + li {
+    margin-top: 0;
+  }
+
   /* Checker. */
   .picks > li > label {
     display: flex;
@@ -939,6 +1050,14 @@
   }
 
   /* Lab. */
+  .recording video {
+    display: block;
+    width: 100%;
+    max-width: 60rem;
+    height: auto;
+    border: 1px solid var(--edge);
+    border-radius: 4px;
+  }
   .code-block {
     overflow: auto;
     border: 1px solid var(--line);

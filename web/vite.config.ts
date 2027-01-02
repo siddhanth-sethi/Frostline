@@ -12,7 +12,7 @@ export const CSP =
   "img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; " +
   "object-src 'none'; base-uri 'none'";
 
-const ROUTES = ['demo', 'proof', 'check', 'lab'];
+const ROUTES = ['demo', 'try', 'proof', 'check', 'lab'];
 
 // The faces the first screen needs; the latin-ext files hold the rupee sign.
 const FIRST_FONTS = /(inter|space-grotesk)-latin(-ext)?-wght-normal.*\.woff2$/;

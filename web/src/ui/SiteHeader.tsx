@@ -4,6 +4,7 @@ import { ThemeChoice } from './ThemeChoice.tsx';
 
 const PAGES = [
   ['/demo', 'Demo'],
+  ['/try', 'Try it'],
   ['/proof', 'Proof'],
   ['/check', 'Check an account'],
   ['/lab', 'Lab'],

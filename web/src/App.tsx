@@ -5,6 +5,7 @@ import { Demo } from './pages/Demo.tsx';
 import { Home } from './pages/Home.tsx';
 import { Lab } from './pages/Lab.tsx';
 import { Proof } from './pages/Proof.tsx';
+import { Try } from './pages/Try.tsx';
 
 const Styleguide = import.meta.env.DEV ? lazy(() => import('./pages/Styleguide.tsx')) : null;
 
@@ -14,6 +15,7 @@ export function App() {
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/demo" element={<Demo />} />
+        <Route path="/try" element={<Try />} />
         <Route path="/proof" element={<Proof />} />
         <Route path="/check" element={<Check />} />
         <Route path="/lab" element={<Lab />} />

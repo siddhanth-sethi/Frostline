@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { TraceResult } from '../engine/types.ts';
 import { MarkBar } from '../ui/MarkBar.tsx';
 import { layoutTrail, NODE_H, sizeFor, type TrailNode } from './layout.ts';
-import { Detail, spoken, titleOf } from './words.tsx';
+import { Detail, spoken, titleOf, type NameOf } from './words.tsx';
 
 /** How long each layer takes to draw. */
 export const LAYER_MS = 350;
@@ -13,6 +13,8 @@ export interface TrailProps {
   marked: boolean;
   /** Draw one layer at a time. */
   animate?: boolean;
+  /** What each account is called, where the made-up names will not do. */
+  name?: NameOf;
 }
 
 /** How much larger than usual the text is set: 1 normally, 2 at 200%. */
@@ -37,7 +39,7 @@ const rem = (units: number) => `${units / 16}rem`;
 /** Room for a focus outline and its offset. */
 const EDGE = 6;
 
-export function Trail({ result, marked, animate = false }: TrailProps) {
+export function Trail({ result, marked, animate = false, name }: TrailProps) {
   const { ref, room } = useRoom<HTMLDivElement>(800);
   // Less the margin on both sides, so a trail that fits is not clipped.
   const size = useMemo(() => sizeFor(result, room - 2 * EDGE), [result, room]);
@@ -53,14 +55,14 @@ export function Trail({ result, marked, animate = false }: TrailProps) {
       style={{ left: rem(n.x), top: rem(n.y), width: rem(size.node), height: rem(NODE_H), ...after(n.column - 1) }}
       tabIndex={0}
       role="group"
-      aria-label={spoken(n, marked)}
+      aria-label={spoken(n, marked, name)}
       data-node={n.id}
       onMouseEnter={() => setActive(n.id)}
       onMouseLeave={() => setActive(null)}
       onFocus={() => setActive(n.id)}
       onBlur={() => setActive(null)}
     >
-      <strong>{titleOf(n)}</strong>
+      <strong>{titleOf(n, name)}</strong>
       <Detail node={n} marked={marked} />
       {(n.kind === 'account' || n.kind === 'group') && (
         <div style={after(n.column)} className={animate && marked ? 'markbar-grow' : undefined}>
@@ -96,7 +98,7 @@ export function Trail({ result, marked, animate = false }: TrailProps) {
 }
 
 /** On a narrow screen: the same trail as a list, indented by layer. */
-export function TrailList({ result, marked }: TrailProps) {
+export function TrailList({ result, marked, name }: TrailProps) {
   const { nodes } = useMemo(() => layoutTrail(result, 0), [result]);
   return (
     <ol aria-label="Trail, by layer" className="trail-list">
@@ -107,7 +109,7 @@ export function TrailList({ result, marked }: TrailProps) {
           data-stolen={marked && n.stolen > 0 ? 'true' : undefined}
           style={{ marginLeft: Math.min(n.column, 4) * 16 }}
         >
-          <strong>{titleOf(n)}</strong>{' '}
+          <strong>{titleOf(n, name)}</strong>{' '}
           <span className="small quiet">{n.kind === 'account' || n.kind === 'group' ? `layer ${n.column}` : ''}</span>
           <div className="small">
             <Detail node={n} marked={marked} />

@@ -3,8 +3,9 @@ import type { TraceResult } from '../engine/types.ts';
 import { nameOf } from '../lib/names.ts';
 import { Amount } from '../ui/Amount.tsx';
 import { LedgerTable } from '../ui/LedgerTable.tsx';
+import type { NameOf } from './words.tsx';
 
-export function AccountTable({ result, marked }: { result: TraceResult; marked: boolean }) {
+export function AccountTable({ result, marked, name = nameOf }: { result: TraceResult; marked: boolean; name?: NameOf }) {
   return (
     <LedgerTable
       caption="Accounts the money reached"
@@ -18,7 +19,7 @@ export function AccountTable({ result, marked }: { result: TraceResult; marked: 
         key: a.no,
         stolen: marked && a.stolen > 0,
         cells: [
-          nameOf(a.no),
+          name(a.no),
           a.layer,
           <Amount key="b" paise={a.balance} />,
           !marked ? (
