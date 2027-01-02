@@ -1,6 +1,6 @@
 /**
- * How much of a balance is stolen. The grey track is the balance; the blue part is the
- * stolen share, at least 3px wide whenever it is not zero.
+ * How much of a balance is stolen. The grey track is the balance; the orange part is
+ * the stolen share, at least 3px wide whenever it is not zero.
  */
 export function MarkBar({ stolen, balance, label, grow = false }: { stolen: number; balance: number; label?: string; grow?: boolean }) {
   const share = stolen > 0 ? Math.min(1, balance > 0 ? stolen / balance : 1) : 0;

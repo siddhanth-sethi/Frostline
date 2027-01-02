@@ -1,5 +1,6 @@
-// Inputs: 44px high, black border, label above, error text below.
+// Inputs: 44px high, a visible edge, label above, error text below.
 import { useId, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
+import { Icon } from './Notice.tsx';
 
 interface FieldProps {
   label: string;
@@ -13,6 +14,7 @@ function Field({ id, label, error, children }: FieldProps & { id: string; childr
       {children}
       {error && (
         <p className="field-error" id={`${id}-error`} role="alert">
+          <Icon tone="bad" />
           {error}
         </p>
       )}
@@ -25,8 +27,9 @@ const described = (id: string, error?: string) => ({
   'aria-describedby': error ? `${id}-error` : undefined,
 });
 
-export function Select({ label, error, children, ...rest }: FieldProps & SelectHTMLAttributes<HTMLSelectElement>) {
-  const id = useId();
+export function Select({ label, error, children, id: given, ...rest }: FieldProps & SelectHTMLAttributes<HTMLSelectElement>) {
+  const own = useId();
+  const id = given ?? own;
   return (
     <Field id={id} label={label} error={error}>
       <select id={id} className="field-control" {...described(id, error)} {...rest}>
@@ -36,8 +39,9 @@ export function Select({ label, error, children, ...rest }: FieldProps & SelectH
   );
 }
 
-export function TextInput({ label, error, ...rest }: FieldProps & InputHTMLAttributes<HTMLInputElement>) {
-  const id = useId();
+export function TextInput({ label, error, id: given, ...rest }: FieldProps & InputHTMLAttributes<HTMLInputElement>) {
+  const own = useId();
+  const id = given ?? own;
   return (
     <Field id={id} label={label} error={error}>
       <input id={id} className="field-control" {...described(id, error)} {...rest} />
@@ -54,12 +58,13 @@ export function TextArea({ label, error, ...rest }: FieldProps & TextareaHTMLAtt
   );
 }
 
-export function FileDrop({ label, error, accept, onFile }: FieldProps & { accept: string; onFile: (file: File) => void }) {
-  const id = useId();
+export function FileDrop({ label, error, accept, onFile, id: given }: FieldProps & { id?: string; accept: string; onFile: (file: File) => void }) {
+  const own = useId();
+  const id = given ?? own;
   return (
     <Field id={id} label={label} error={error}>
       <div
-        className="field-control row"
+        className="field-control drop row"
         onDragOver={(e) => e.preventDefault()}
         onDrop={(e) => {
           e.preventDefault();

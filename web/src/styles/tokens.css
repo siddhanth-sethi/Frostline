@@ -1,0 +1,100 @@
+/* Every colour on the site, for both themes. The theme script sets data-theme on <html>.
+
+   Orange means stolen money and nothing else:
+     --mark         stolen amounts, trail lines and bars
+     --mark-strong  large stolen shapes, never text
+     --mark-wash    behind rows that hold stolen money
+   Red, amber and green are only for status messages. */
+:root,
+:root[data-theme='light'] {
+  color-scheme: light;
+  --canvas: #f3f3f0;
+  --surface: #fafaf8;
+  --raised: #fafaf8;
+  --subtle: #eaeae6;
+  --hover: #e2e2de;
+  --selected: #dcdcd6;
+  --ink: #151514;
+  --muted: #444441;
+  --quiet: #585854;
+  --line: #cbcbc5;
+  --edge: #747470;
+  --action: #181817;
+  --action-hover: #343431;
+  --action-down: #41413e;
+  --on-action: #fafaf8;
+  --link: #181817;
+  --ring: var(--ink);
+  --mark: #bf3900;
+  --mark-strong: #ff520d;
+  --mark-wash: #ffe3d3;
+  --good: #166534;
+  --good-bg: #dcfce7;
+  --warn: #854d0e;
+  --warn-bg: #fef3c7;
+  --bad: #b91c1c;
+  --bad-bg: #fee2e2;
+  --series-b: #171716;
+  --shadow: rgb(0 0 0 / 0.16);
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --canvas: #111110;
+  --surface: #191918;
+  --raised: #242423;
+  --subtle: #292928;
+  --hover: #32322f;
+  --selected: #3b3b38;
+  --ink: #f3f3f0;
+  --muted: #d2d2cb;
+  --quiet: #a8a8a1;
+  --line: #41413f;
+  --edge: #96968f;
+  --action: #f4f4ef;
+  --action-hover: #e8e8e3;
+  --action-down: #d2d2cd;
+  --on-action: #121210;
+  --link: #f4f4ef;
+  --mark: #ff8b54;
+  --mark-strong: #ff6b29;
+  --mark-wash: #4c2d1d;
+  --good: #86efac;
+  --good-bg: #103425;
+  --warn: #fde68a;
+  --warn-bg: #3a2b12;
+  --bad: #fca5a5;
+  --bad-bg: #451d25;
+  --series-b: #f4f4ef;
+  --shadow: rgb(0 0 0 / 0.55);
+}
+
+/* Paper is white with dark ink, whichever theme is on screen. */
+@media print {
+  :root,
+  :root[data-theme='light'],
+  :root[data-theme='dark'] {
+    color-scheme: light;
+    --canvas: #ffffff;
+    --surface: #ffffff;
+    --raised: #ffffff;
+    --subtle: #eaeae6;
+    --hover: #e2e2de;
+    --selected: #dcdcd6;
+    --ink: #151514;
+    --muted: #444441;
+    --quiet: #585854;
+    --line: #cbcbc5;
+    --edge: #747470;
+    --link: #181817;
+    --mark: #bf3900;
+    --mark-strong: #ff520d;
+    --mark-wash: #ffe3d3;
+    --good: #166534;
+    --good-bg: #ffffff;
+    --warn: #854d0e;
+    --warn-bg: #ffffff;
+    --bad: #b91c1c;
+    --bad-bg: #ffffff;
+  }
+}

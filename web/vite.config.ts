@@ -14,14 +14,32 @@ export const CSP =
 
 const ROUTES = ['demo', 'proof', 'check', 'lab'];
 
+// The faces the first screen needs; the latin-ext files hold the rupee sign.
+const FIRST_FONTS = /(inter|space-grotesk)-latin(-ext)?-wght-normal.*\.woff2$/;
+
 // Added only to the built site: the dev server needs inline scripts to reload pages.
 function sitePolicy(): Plugin {
+  let base = '/';
   return {
     name: 'site-policy',
     apply: 'build',
-    transformIndexHtml: () => [
-      { tag: 'meta', attrs: { 'http-equiv': 'Content-Security-Policy', content: CSP }, injectTo: 'head-prepend' },
-    ],
+    configResolved(config) {
+      base = config.base;
+    },
+    transformIndexHtml: {
+      order: 'post',
+      handler: (_, { bundle }) => [
+        { tag: 'meta', attrs: { 'http-equiv': 'Content-Security-Policy', content: CSP }, injectTo: 'head-prepend' },
+        // Asked for early, so that text does not change shape after it is first drawn.
+        ...Object.keys(bundle ?? {})
+          .filter((file) => FIRST_FONTS.test(file))
+          .map((file) => ({
+            tag: 'link',
+            attrs: { rel: 'preload', as: 'font', type: 'font/woff2', crossorigin: '', href: base + file },
+            injectTo: 'head' as const,
+          })),
+      ],
+    },
     // GitHub Pages serves 404.html for any path it has no file for, which makes deep links work.
     // Each real page also gets its own file, so opening it directly answers 200, not 404.
     closeBundle() {

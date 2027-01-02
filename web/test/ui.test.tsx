@@ -1,12 +1,14 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, test, vi } from 'vitest';
 import { Amount } from '../src/ui/Amount.tsx';
 import { Button } from '../src/ui/Button.tsx';
+import { Dash } from '../src/ui/Dash.tsx';
 import { FileDrop, Select, TextArea, TextInput } from '../src/ui/fields.tsx';
 import { LedgerTable } from '../src/ui/LedgerTable.tsx';
 import { MarkBar } from '../src/ui/MarkBar.tsx';
 import { Notice } from '../src/ui/Notice.tsx';
 import { StepBar } from '../src/ui/StepBar.tsx';
+import { ThemeChoice } from '../src/ui/ThemeChoice.tsx';
 
 describe('Amount', () => {
   test('is marked as stolen only when asked and there is something', () => {
@@ -133,4 +135,49 @@ test('Notice carries its message and an icon', () => {
   const { container } = render(<Notice role="alert">These rows do not add up.</Notice>);
   expect(screen.getByRole('alert')).toHaveTextContent('These rows do not add up.');
   expect(container.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
+});
+
+test('each kind of notice has its own icon, and an alert is a bad one unless told otherwise', () => {
+  const { container } = render(
+    <>
+      <Notice>a</Notice>
+      <Notice tone="good">b</Notice>
+      <Notice tone="warn">c</Notice>
+      <Notice role="alert">d</Notice>
+    </>,
+  );
+  const notices = [...container.querySelectorAll('.notice')];
+  expect(notices.map((n) => n.getAttribute('data-tone'))).toEqual(['info', 'good', 'warn', 'bad']);
+  expect(new Set(notices.map((n) => n.querySelector('path')!.getAttribute('d'))).size).toBe(4);
+});
+
+test('a missing value is a dash to the eye and words to a screen reader', () => {
+  const { container } = render(<Dash meaning="No target" />);
+  expect(container.querySelector('[aria-hidden="true"]')).toHaveTextContent('—');
+  expect(screen.getByText('No target')).toHaveClass('sr-note');
+});
+
+test('the theme is a named radio group that shows the saved choice and passes on a new one', () => {
+  let saved = 'dark';
+  const choose = vi.fn((next: string) => (saved = next));
+  window.frostlineTheme = { choice: () => saved, choose };
+  render(<ThemeChoice />);
+  const group = screen.getByRole('group', { name: 'Theme' });
+  const radios = within(group).getAllByRole<HTMLInputElement>('radio');
+  expect(radios.map((r) => [r.value, r.checked])).toEqual([['light', false], ['dark', true], ['system', false]]);
+  fireEvent.click(screen.getByRole('radio', { name: 'System' }));
+  expect(choose).toHaveBeenCalledExactlyOnceWith('system');
+  expect(screen.getByRole('radio', { name: 'System' })).toBeChecked();
+  // Changed in another tab: the script says so.
+  saved = 'light';
+  fireEvent(window, new Event('frostline-theme'));
+  expect(screen.getByRole('radio', { name: 'Light' })).toBeChecked();
+  delete window.frostlineTheme;
+});
+
+test('without the theme script the choice reads as System and still moves', () => {
+  render(<ThemeChoice />);
+  expect(screen.getByRole('radio', { name: 'System' })).toBeChecked();
+  fireEvent.click(screen.getByRole('radio', { name: 'Dark' }));
+  expect(screen.getByRole('radio', { name: 'Dark' })).toBeChecked();
 });
