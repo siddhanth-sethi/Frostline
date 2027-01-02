@@ -1,4 +1,4 @@
-// Screenshots of six states at both widths, in both themes. A difference over 0.5% fails.
+// Screenshots of eight states at both widths, in both themes. A difference over 0.5% fails.
 // Run with `make visual`; after a deliberate change, `make visual-update`.
 import { atStep, expect, settled, test } from './support';
 
@@ -7,6 +7,8 @@ const STATES = [
   { name: 'demo-before-report', path: 'demo?step=3' },
   { name: 'demo-what-to-hold', path: 'demo?step=6' },
   { name: 'demo-ring', path: 'demo?step=8' },
+  { name: 'try', path: 'try' },
+  { name: 'lab', path: 'lab' },
   { name: 'proof', path: 'proof' },
   { name: 'check', path: 'check' },
 ];
@@ -24,8 +26,8 @@ for (const theme of ['light', 'dark'] as const) {
         await expect(page).toHaveScreenshot(file, {
           fullPage: true,
           maxDiffPixelRatio: 0.005,
-          // These change from run to run: the running counters and the measured trace time.
-          mask: [page.locator('header .counters'), page.locator('.benchmarks'), ...(state.path === 'demo?step=8' ? [page.locator('.stepbar [aria-live]')] : [])],
+          // These change from run to run: the running counters and the measured trace times.
+          mask: [page.locator('header .counters'), page.locator('.benchmarks'), page.getByTestId('measured'), ...(state.path === 'demo?step=8' ? [page.locator('.stepbar [aria-live]')] : [])],
           maskColor: theme === 'dark' ? '#41413f' : '#cbcbc5',
         });
       });

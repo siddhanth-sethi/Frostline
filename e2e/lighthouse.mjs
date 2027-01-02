@@ -23,7 +23,7 @@ try {
     await new Promise((r) => setTimeout(r, 200));
   }
   chrome = await launch({ chromePath: chromium.executablePath(), chromeFlags: ['--headless=new', '--no-sandbox'] });
-  for (const path of ['', 'demo', 'proof', 'check', 'lab']) {
+  for (const path of ['', 'demo', 'try', 'proof', 'check', 'lab']) {
     const { lhr } = await lighthouse(BASE + path, { port: chrome.port, onlyCategories: ['accessibility', 'performance'] }, desktop);
     const a11y = Math.round(lhr.categories.accessibility.score * 100);
     const perf = Math.round(lhr.categories.performance.score * 100);
