@@ -23,7 +23,7 @@ const result: TraceResult = {
 };
 
 describe('Trail', () => {
-  test('says what to hold in each box, in words as well as in blue', () => {
+  test('says what to hold in each box, in words as well as in orange', () => {
     const { container } = render(<Trail result={result} marked />);
     expect(screen.getByRole('group', { name: 'Mule 1, hold ₹19,100 of ₹19,100' })).toBeInTheDocument();
     expect(screen.getByRole('group', { name: "Ravi's shop, nothing to hold" })).toHaveTextContent('Nothing to hold');
@@ -32,7 +32,7 @@ describe('Trail', () => {
     expect(container.querySelectorAll('path.trail-line[data-stolen="true"]')).toHaveLength(3);
   });
 
-  test('shows nothing in blue before the report', () => {
+  test('shows nothing in orange before the report', () => {
     const { container } = render(<Trail result={result} marked={false} />);
     expect(container.querySelector('[data-stolen]')).toBeNull();
     expect(screen.getByRole('group', { name: 'Mule 1, balance ₹19,100' })).toBeInTheDocument();

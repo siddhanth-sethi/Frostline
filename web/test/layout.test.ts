@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import type { TraceResult, TracedAccount, TracedPayment } from '../src/engine/types.ts';
-import { layoutTrail, NODE_H, NODE_W } from '../src/trail/layout.ts';
+import { FULL, layoutTrail, NODE_H, NODE_W, sizeFor } from '../src/trail/layout.ts';
 
 const account = (no: number, layer: number, stolen: number, balance = stolen): TracedAccount => ({
   no, layer, stolen, balance, received: stolen, byReport: [stolen],
@@ -98,4 +98,18 @@ describe('layoutTrail', () => {
     const zero = result([account(20, 1, 0)], [payment(1, 10, 20, 0)]);
     expect(layoutTrail(zero, 900).edges).toEqual([]);
   });
+});
+
+test('tightens the boxes only when that is enough to fit', () => {
+  // Five columns: victim, three layers and cash.
+  expect(sizeFor(asha, 4 * 200 + NODE_W)).toEqual(FULL);
+  const tight = sizeFor(asha, 960);
+  expect(tight).toEqual({ node: 164, column: 196 });
+  expect(layoutTrail(asha, 960, tight).width).toBeLessThanOrEqual(960);
+  expect(sizeFor(asha, 808)).toEqual({ node: 148, column: 164 });
+  // Where nothing fits it scrolls, so the boxes stay roomy.
+  expect(sizeFor(asha, 300)).toEqual(FULL);
+  // Even at the tightest size a line has room to show between two columns.
+  const { nodes } = layoutTrail(asha, 808, sizeFor(asha, 808));
+  expect(nodes[1].x - nodes[0].x - 148).toBeGreaterThanOrEqual(16);
 });

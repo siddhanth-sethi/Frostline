@@ -41,6 +41,23 @@ export interface TrailLayout {
   height: number;
 }
 
+/** How wide a box is, and how close two columns may come. */
+export interface Size {
+  node: number;
+  column: number;
+}
+export const FULL: Size = { node: NODE_W, column: MIN_COLUMN };
+/** Tighter boxes, for a trail that only just does not fit. */
+const COMPACT: Size[] = [
+  { node: 164, column: 196 },
+  { node: 148, column: 164 },
+];
+
+/** The roomiest size at which this trail fits `width`, or the full one if none does. */
+export function sizeFor(result: TraceResult, width: number): Size {
+  return [FULL, ...COMPACT].find((size) => layoutTrail(result, width, size).width <= width) ?? FULL;
+}
+
 type Draft = Omit<TrailNode, 'x' | 'y'>;
 
 const bySize = (a: Draft, b: Draft) => b.stolen - a.stolen || (a.no ?? 0) - (b.no ?? 0);
@@ -54,7 +71,7 @@ const node = (part: Partial<Draft> & Pick<Draft, 'id' | 'kind' | 'column'>): Dra
 });
 
 /** `width` is the room available; wider pictures scroll. */
-export function layoutTrail(result: TraceResult, width: number): TrailLayout {
+export function layoutTrail(result: TraceResult, width: number, size: Size = FULL): TrailLayout {
   const reported = new Set(result.reports.map((r) => r.paymentId));
   const listed = new Set(result.accounts.map((a) => a.no));
   const idOf = new Map<number, string>();
@@ -95,7 +112,7 @@ export function layoutTrail(result: TraceResult, width: number): TrailLayout {
   const cashPayments = result.payments.filter((p) => p.to === CASH);
   const cash = cashPayments.reduce((sum, p) => sum + p.stolen, 0);
   const count = columns.length + (cash > 0 ? 1 : 0);
-  const step = Math.max(MIN_COLUMN, (width - NODE_W) / Math.max(1, count - 1));
+  const step = Math.max(size.column, (width - size.node) / Math.max(1, count - 1));
   const tall = (n: number) => (n ? n * NODE_H + (n - 1) * GAP : 0);
   let height = Math.max(NODE_H, ...columns.map((c) => tall(c.length)));
 
@@ -136,11 +153,12 @@ export function layoutTrail(result: TraceResult, width: number): TrailLayout {
   const edges: TrailEdge[] = [...lines].map(([id, line]) => {
     const a = at.get(line.from)!;
     const b = at.get(line.to)!;
-    const x1 = a.x + NODE_W;
+    const x1 = a.x + size.node;
     const y1 = a.y + NODE_H / 2;
     const x2 = b.x;
     const y2 = b.y + NODE_H / 2;
-    const d = Math.max(40, (x2 - x1) / 2);
+    // Half the gap each way. Going back there is no gap, so the curve is given one to swing out.
+    const d = x2 > x1 ? (x2 - x1) / 2 : 40;
     let path = `M ${x1} ${y1} C ${x1 + d} ${y1}, ${x2 - d} ${y2}, ${x2} ${y2}`;
     if (x2 <= x1) {
       // Money going back: bend below both boxes.
@@ -151,5 +169,5 @@ export function layoutTrail(result: TraceResult, width: number): TrailLayout {
     return { id, from: line.from, to: line.to, stolen: line.stolen, width: 1.5 + (10.5 * line.stolen) / largest, path };
   });
 
-  return { nodes, edges, width: (count - 1) * step + NODE_W, height };
+  return { nodes, edges, width: (count - 1) * step + size.node, height };
 }

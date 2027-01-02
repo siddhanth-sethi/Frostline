@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { TraceResult } from '../engine/types.ts';
 import { MarkBar } from '../ui/MarkBar.tsx';
-import { layoutTrail, NODE_H, type TrailNode } from './layout.ts';
+import { layoutTrail, NODE_H, sizeFor, type TrailNode } from './layout.ts';
 import { Detail, spoken, titleOf } from './words.tsx';
 
 /** How long each layer takes to draw. */
@@ -9,29 +9,39 @@ export const LAYER_MS = 350;
 
 export interface TrailProps {
   result: TraceResult;
-  /** False before the report: everything is grey. */
+  /** False before the report: nothing is marked. */
   marked: boolean;
   /** Draw one layer at a time. */
   animate?: boolean;
 }
 
-function useWidth<T extends HTMLElement>(fallback: number) {
+/** How much larger than usual the text is set: 1 normally, 2 at 200%. */
+const textScale = () => (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16) / 16;
+
+/** The room there is, measured in the trail's own units, which grow with the text. */
+function useRoom<T extends HTMLElement>(fallback: number) {
   const ref = useRef<T>(null);
-  const [width, setWidth] = useState(fallback);
+  const [room, setRoom] = useState(fallback);
   useEffect(() => {
     const el = ref.current;
     if (!el || typeof ResizeObserver === 'undefined') return;
-    const watch = new ResizeObserver(([entry]) => setWidth(entry.contentRect.width || fallback));
+    // The picture's height is in rem, so a change of text size is also a change of size here.
+    const watch = new ResizeObserver(([entry]) => setRoom((entry.contentRect.width || fallback) / textScale()));
     watch.observe(el);
     return () => watch.disconnect();
   }, [fallback]);
-  return { ref, width };
+  return { ref, room };
 }
 
+const rem = (units: number) => `${units / 16}rem`;
+/** Room for a focus outline and its offset. */
+const EDGE = 6;
+
 export function Trail({ result, marked, animate = false }: TrailProps) {
-  const { ref, width } = useWidth<HTMLDivElement>(800);
-  // Less the room around the edge, so a trail that fits is not clipped.
-  const layout = useMemo(() => layoutTrail(result, width - 8), [result, width]);
+  const { ref, room } = useRoom<HTMLDivElement>(800);
+  // Less the margin on both sides, so a trail that fits is not clipped.
+  const size = useMemo(() => sizeFor(result, room - 2 * EDGE), [result, room]);
+  const layout = useMemo(() => layoutTrail(result, room - 2 * EDGE, size), [result, room, size]);
   const [active, setActive] = useState<string | null>(null);
   const column = new Map(layout.nodes.map((n) => [n.id, n.column]));
   const after = (layers: number) => (animate ? { animationDelay: `${Math.max(0, layers) * LAYER_MS}ms` } : undefined);
@@ -40,7 +50,7 @@ export function Trail({ result, marked, animate = false }: TrailProps) {
     <div
       key={n.id}
       className={animate ? 'trail-node draw-in' : 'trail-node'}
-      style={{ left: n.x, top: n.y, ...after(n.column - 1) }}
+      style={{ left: rem(n.x), top: rem(n.y), width: rem(size.node), height: rem(NODE_H), ...after(n.column - 1) }}
       tabIndex={0}
       role="group"
       aria-label={spoken(n, marked)}
@@ -63,8 +73,8 @@ export function Trail({ result, marked, animate = false }: TrailProps) {
   return (
     <div className="trail-scroll" ref={ref}>
       {/* A little room around the edge for focus outlines. */}
-      <div className="trail" style={{ width: layout.width + 8, height: Math.max(NODE_H, layout.height) + 8, margin: 4 }}>
-        <svg width={layout.width} height={layout.height} aria-hidden="true">
+      <div className="trail" style={{ width: rem(layout.width), height: rem(Math.max(NODE_H, layout.height)), margin: EDGE }}>
+        <svg width={rem(layout.width)} height={rem(layout.height)} viewBox={`0 0 ${layout.width} ${layout.height}`} aria-hidden="true">
           {layout.edges.map((e) => (
             <path
               key={`${e.id}${animate ? '-draw' : ''}`}
@@ -89,13 +99,13 @@ export function Trail({ result, marked, animate = false }: TrailProps) {
 export function TrailList({ result, marked }: TrailProps) {
   const { nodes } = useMemo(() => layoutTrail(result, 0), [result]);
   return (
-    <ol aria-label="Trail, by layer">
+    <ol aria-label="Trail, by layer" className="trail-list">
       {nodes.map((n) => (
         <li
           key={n.id}
           data-node={n.id}
+          data-stolen={marked && n.stolen > 0 ? 'true' : undefined}
           style={{ marginLeft: Math.min(n.column, 4) * 16 }}
-          className="section-tight"
         >
           <strong>{titleOf(n)}</strong>{' '}
           <span className="small quiet">{n.kind === 'account' || n.kind === 'group' ? `layer ${n.column}` : ''}</span>

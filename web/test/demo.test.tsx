@@ -41,7 +41,7 @@ describe('the guided demo', () => {
     await says("₹30,000 goes to Mule 2. ₹900 is spent at Ravi's shop. Ravi pays his wholesaler ₹10,000. He has no idea.");
     await next();
     await says('Mule 2 withdraws ₹20,000.');
-    // Before the report nothing on the page is blue.
+    // Before the report nothing on the page is orange.
     await screen.findByRole('group', { name: 'Mule 1, balance ₹19,100' });
     expect(container.querySelector('[data-stolen]')).toBeNull();
     expect(screen.getByText("The bank can't see anything yet.")).toBeInTheDocument();
@@ -121,7 +121,7 @@ describe('the guided demo', () => {
 
   test('shows the list on a narrow screen', async () => {
     vi.stubGlobal('matchMedia', (query: string) => ({
-      matches: query.includes('759'),
+      matches: query === '(max-width: 639px)',
       addEventListener: () => {},
       removeEventListener: () => {},
     }));
