@@ -67,6 +67,8 @@ A trace stops after a million steps and says so. See `engine/src/trace.cpp`.
 
 The public site needs no server. The C++ core is compiled to WebAssembly and runs in a Web Worker, so the page never freezes. A test asks the WebAssembly build and the native build the same several hundred questions and requires identical JSON.
 
+The Try it page runs the engine on payments the visitor types. It can also check it: a second tracer in TypeScript, which replays every payment one by one, works out the same random ledgers, and every account must come out the same under all three rules.
+
 The site keeps itself for offline use with a service worker, and its content security policy forbids talking to any other site.
 
 ## The statement checker

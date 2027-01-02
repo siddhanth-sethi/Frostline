@@ -42,6 +42,8 @@ The choices that shape Frostline, and why.
 
 - **One colour for stolen money.** Orange means stolen money and nothing else, and it is never the only signal. Red, amber and green appear only in messages, with an icon and words.
 - **Light, dark or the system's.** The security policy blocks inline scripts, so a small script of its own sets the theme before the page is drawn. The choice is the only thing the site saves.
+- **Anyone can check the engine.** The Try it page runs it on payments typed by the visitor, and compares it on random ledgers with a second tracer, written in TypeScript from the three rules, that does the obvious thing slowly.
+- **The Lab recording is one real run.** The public site has no server, so it shows a recording of one: converted to MP4, with nothing cut or edited.
 - **A file for each page.** GitHub Pages answers a deep link with a 404 status unless the file exists, so each page has its own copy of the entry page.
 - **The Lab without a server.** The public site has no API, and asking for one would log an error. Only the server edition's build asks; the public page says how to run it.
 

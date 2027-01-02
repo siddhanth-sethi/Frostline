@@ -35,6 +35,24 @@ Three victims (A, B, C) pay into one account. These are the figures from the [Ho
 
 Both official examples match to the paisa. The [Proof page](https://siddhanth-sethi.github.io/Frostline/proof) recomputes them in your browser.
 
+## Check it yourself
+
+You do not have to take the numbers on trust.
+
+- **Try it page** (`/try` on the site): type your own payments, and run 1,000 random checks that compare the C++ engine with a second, much simpler version in TypeScript that replays every payment one by one (`web/src/tryit/replay.ts`).
+- **[Proof page](https://siddhanth-sethi.github.io/Frostline/proof)**: the two official examples, recomputed in your browser.
+- **[Test runs](https://github.com/siddhanth-sethi/Frostline/actions)**: every push is tested in public.
+- **On your machine**, with Docker:
+
+```sh
+git clone https://github.com/siddhanth-sethi/Frostline.git && cd Frostline
+make test-engine    # the engine's C++ tests, with gcc and clang
+make crash-test     # kill the server 20 times mid-write and check nothing it confirmed is lost
+make setup check    # everything CI runs (also needs Node 26)
+make up             # the server edition on http://localhost:8787
+make down           # stop it
+```
+
 ## How it works
 
 The full picture is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), and the reasons in [docs/DECISIONS.md](docs/DECISIONS.md).
