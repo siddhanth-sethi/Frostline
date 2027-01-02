@@ -49,65 +49,71 @@ export function Passbook({ createBackend }: { createBackend?: BackendFactory }) 
 
   const stolen = chosen && answers ? answers[chosen] : null;
   return (
-    <section className="passbook stack" aria-labelledby="passbook-title">
+    <section className="section" aria-labelledby="passbook-title">
       <h2 id="passbook-title">Ravi's shop</h2>
-      <table className="ledger">
-        <tbody>
-          <tr>
-            <th scope="row">Opening balance</th>
-            <td className="num">
-              <Amount paise={1_800_000} />
-            </td>
-          </tr>
-          <tr data-stolen="true">
-            <th scope="row">
-              Received{' '}
-              <span className="stolen-word" data-stolen="true">
-                stolen
-              </span>
-            </th>
-            <td className="num">
-              <Amount paise={90_000} stolen />
-            </td>
-          </tr>
-          <tr>
-            <th scope="row">Paid wholesaler</th>
-            <td className="num">
-              −<Amount paise={1_000_000} />
-            </td>
-          </tr>
-        </tbody>
-      </table>
-      <p id="passbook-question">
-        How much of the <Amount paise={LEFT} /> left is stolen?
-      </p>
-      <div className="stack" role="group" aria-labelledby="passbook-question">
-        {RULES.map((rule) => (
-          <Button
-            key={rule}
-            variant="secondary"
-            aria-pressed={chosen === rule}
-            disabled={!answers}
-            onClick={() => setChosen(rule)}
-            style={{ width: '100%' }}
-          >
-            {RULE_WORDS[rule]}
-          </Button>
-        ))}
+      <div className="passbook-grid">
+        <div>
+          <table className="ledger">
+            <tbody>
+              <tr>
+                <th scope="row">Opening balance</th>
+                <td className="num">
+                  <Amount paise={1_800_000} />
+                </td>
+              </tr>
+              <tr data-stolen="true">
+                <th scope="row">
+                  Received{' '}
+                  <span className="stolen-word" data-stolen="true">
+                    stolen
+                  </span>
+                </th>
+                <td className="num">
+                  <Amount paise={90_000} stolen />
+                </td>
+              </tr>
+              <tr>
+                <th scope="row">Paid wholesaler</th>
+                <td className="num">
+                  −<Amount paise={1_000_000} />
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div className="stack">
+          <p id="passbook-question">
+            How much of the <Amount paise={LEFT} /> left is stolen?
+          </p>
+          <div className="stack" role="group" aria-labelledby="passbook-question">
+            {RULES.map((rule) => (
+              <Button
+                key={rule}
+                variant="secondary"
+                aria-pressed={chosen === rule}
+                disabled={!answers}
+                onClick={() => setChosen(rule)}
+                style={{ width: '100%' }}
+              >
+                {RULE_WORDS[rule]}
+              </Button>
+            ))}
+          </div>
+          <p aria-live="polite" data-testid="passbook-answer">
+            {stolen === null ? (
+              'Pick a rule.'
+            ) : (
+              <>
+                <span className="metric amount" data-stolen={stolen > 0 ? 'true' : undefined}>
+                  {formatRupeesRounded(stolen)}
+                </span>{' '}
+                is stolen.
+              </>
+            )}
+          </p>
+          <MarkBar stolen={stolen ?? 0} balance={LEFT} />
+        </div>
       </div>
-      <p aria-live="polite" data-testid="passbook-answer">
-        {stolen === null ? (
-          'Pick a rule.'
-        ) : (
-          <>
-            <span className="big-amount amount" data-stolen={stolen > 0 ? 'true' : undefined}>
-              {formatRupeesRounded(stolen)}
-            </span>{' '}
-            is stolen.
-          </>
-        )}
-      </p>
-      <MarkBar stolen={stolen ?? 0} balance={LEFT} />
     </section>
   );
 }

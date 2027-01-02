@@ -4,6 +4,7 @@ import { fileUrl, REPO_URL } from '../data/links.ts';
 import { OFFICIAL_EXAMPLES, SOURCE_URL } from '../data/official.ts';
 import { useBackend, type BackendFactory } from '../engine/useBackend.ts';
 import { Passbook } from '../home/Passbook.tsx';
+import { StolenBlock } from '../home/StolenBlock.tsx';
 import { computeExample, type Computed } from '../proof/compute.ts';
 import { Amount } from '../ui/Amount.tsx';
 import { LedgerTable } from '../ui/LedgerTable.tsx';
@@ -57,7 +58,7 @@ export function Home({ createBackend }: { createBackend?: BackendFactory }) {
   return (
     <>
       <SiteHeader />
-      <main className="page">
+      <main className="page public">
         <div className="home-top">
           <div className="stack">
             <h1 className="display">
@@ -84,15 +85,16 @@ export function Home({ createBackend }: { createBackend?: BackendFactory }) {
               <strong>official Home Ministry examples</strong>
             </p>
           </div>
-          <Passbook createBackend={createBackend} />
+          <StolenBlock createBackend={createBackend} />
         </div>
+        <Passbook createBackend={createBackend} />
         <WhyHard createBackend={createBackend} />
         <section className="section stack">
           <h2>How it's built</h2>
-          <ul className="stack">
+          <ul className="built">
             {BUILT.map(([path, text]) => (
               <li key={path}>
-                {text} <a href={fileUrl(path)}>{path}</a>
+                <span>{text}</span> <a href={fileUrl(path)}>{path}</a>
               </li>
             ))}
           </ul>

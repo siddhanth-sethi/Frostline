@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import { MemoryRouter } from 'react-router';
 import { expect, test } from 'vitest';
 import { BrowserBackend } from '../src/engine/browser.ts';
+import { layers } from '../src/home/StolenBlock.tsx';
 import { Home } from '../src/pages/Home.tsx';
 import { inProcessWorker } from './engine/inProcess.ts';
 
@@ -73,4 +74,53 @@ test('still reads when the engine cannot load', async () => {
   open(() => new BrowserBackend(() => inProcessWorker(() => Promise.reject(new Error('no')))));
   expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument();
   expect(screen.getByRole('button', { name: /Oldest money/ })).toBeDisabled();
+});
+
+test('the block shows the stolen and the untouched money, both from the engine', async () => {
+  const { container } = open();
+  const block = await screen.findByRole('img', { name: /A block standing for ₹1,73,000/ });
+  expect(block).toHaveAccessibleName(
+    'A block standing for ₹1,73,000 in the accounts the scam touched. ' +
+      'The middle layer, ₹30,000, is stolen. The layers above and below it, ₹1,43,000, are not.',
+  );
+  const [stolen, rest] = [...container.querySelectorAll('.block-legend li')];
+  expect(stolen).toHaveTextContent('Stolen, hold this₹30,000');
+  expect(stolen).toHaveAttribute('data-stolen', 'true');
+  expect(rest).toHaveTextContent('Not stolen, leave it alone₹1,43,000');
+  expect(rest).not.toHaveAttribute('data-stolen');
+  // Only the middle layer is marked, and only it stays where it is.
+  expect([...block.querySelectorAll('.slab')].map((s) => s.getAttribute('data-stolen'))).toEqual([null, 'true', null]);
+});
+
+test('layer heights are in proportion to the amounts', () => {
+  const [top, middle, bottom] = layers({ all: 17_300_000, stolen: 3_000_000 });
+  const whole = top.thickness + middle.thickness + bottom.thickness;
+  expect(middle.thickness / whole).toBeCloseTo(30 / 173, 10);
+  expect((top.thickness + bottom.thickness) / whole).toBeCloseTo(143 / 173, 10);
+  expect(top.thickness).toBe(bottom.thickness);
+  // One block: each layer starts where the one above it ends.
+  expect(middle.y).toBeCloseTo(top.y + top.thickness, 10);
+  expect(bottom.y).toBeCloseTo(middle.y + middle.thickness, 10);
+  expect(layers({ all: 0, stolen: 0 })[1].thickness).toBe(0);
+});
+
+test('the slider starts at 42, pulls the outer layers apart and resets', async () => {
+  const { container } = open();
+  const slider = await screen.findByRole('slider', { name: 'Pull out the stolen money' });
+  await screen.findByRole('img', { name: /₹1,73,000/ });
+  expect(slider).toHaveValue('42');
+  const moves = () => [...container.querySelectorAll<SVGElement>('.slab')].map((s) => s.style.transform);
+  // Drawn bottom first: bottom, middle, top.
+  expect(moves()[1]).toBe('translate(0px)'); // the middle layer has not moved
+  fireEvent.change(slider, { target: { value: '100' } });
+  expect(moves()).toEqual(['translate(-82px, 81px)', 'translate(0px)', 'translate(82px, -81px)']);
+  expect(container.querySelector('output')).toHaveTextContent('100');
+  fireEvent.click(screen.getByRole('button', { name: 'Reset' }));
+  expect(slider).toHaveValue('42');
+});
+
+test('with no engine the block offers no controls that do nothing', () => {
+  open(() => new BrowserBackend(() => inProcessWorker(() => Promise.reject(new Error('no')))));
+  expect(screen.queryByRole('slider')).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Reset' })).toBeNull();
 });
