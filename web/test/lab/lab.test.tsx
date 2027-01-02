@@ -4,7 +4,7 @@ import { afterEach, describe, expect, test, vi } from 'vitest';
 import { ServerBackend, type ServerStats } from '../../src/engine/server.ts';
 import { EngineError } from '../../src/engine/types.ts';
 import { follow, killed } from '../../src/lab/events.ts';
-import { RateChart } from '../../src/lab/RateChart.tsx';
+import { RateChart, roundTop } from '../../src/lab/RateChart.tsx';
 import { Lab, type LabProps } from '../../src/pages/Lab.tsx';
 
 class FakeEvents {
@@ -196,4 +196,30 @@ test('a coordinator restart with every payment still held is a match', () => {
   expect(follow(crash, { state: 'ready', startedMs: 2, payments: 40_059, recovery }, 1600).lines).toEqual([
     'Back in 1.6 s. 40,059 payments. Hash matches.',
   ]);
+});
+
+test('the chart leaves a gap where the engine did not answer, and lists the values', () => {
+  const { container } = render(<RateChart values={[10, 20, null, 30, 40]} capacity={5} />);
+  expect([...container.querySelectorAll('polyline')].map((line) => line.getAttribute('points'))).toEqual([
+    '0.0,92.0 150.0,64.0',
+    '450.0,36.0 600.0,8.0',
+  ]);
+  expect(container.querySelectorAll('.chart-y span')).toHaveLength(5);
+  const rows = [...container.querySelectorAll('tbody tr')].map((r) => r.textContent);
+  expect(rows[0]).toBe('0.040');
+  expect(rows[2]).toBe('24.0No answer');
+});
+
+test('says how the engine is in words, not only in colour', async () => {
+  api();
+  open({ hasApi: true, hasVideo: false });
+  const events = await stream();
+  events.send(STATS);
+  expect(screen.getByText('The engine is ready.').closest('.notice')).toHaveAttribute('data-tone', 'good');
+  events.send({ state: 'down' });
+  expect(screen.getByText('The engine is down.').closest('.notice')).toHaveAttribute('data-tone', 'bad');
+});
+
+test('the chart ends on a round number that four equal steps reach', () => {
+  expect([0, 3, 40, 100, 9898, 10_001].map(roundTop)).toEqual([4, 4, 40, 100, 10_000, 20_000]);
 });

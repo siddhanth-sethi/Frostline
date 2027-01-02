@@ -64,66 +64,68 @@ export function Proof({ createBackend }: { createBackend?: BackendFactory }) {
   return (
     <>
       <SiteHeader />
-      <main className="page stack">
-        <h1>The two official examples, recomputed now</h1>
-        <p>
-          The Home Ministry's procedure works two examples by hand. Your browser has just worked them again.{' '}
-          <a href={SOURCE_URL}>Source: MHA SOP for NCRP-CFCFRMS, Annexure V (PDF)</a>
-        </p>
-        {failed && (
-          <Notice role="alert">
-            The engine could not load. <Button onClick={retry}>Try again</Button>
-          </Notice>
-        )}
-        {!failed && !results && <p>Working it out…</p>}
-        {results && (
-          <>
-            {results.map((r) => (
-              <section key={r.example.name} className="section stack">
-                <h2>{r.example.title}</h2>
-                <AgainstOfficial result={r} rule="victims_first" />
-              </section>
-            ))}
-            <section className="section stack">
-              <h2>First holds against the correct share</h2>
-              <p>Banks hold in the order complaints arrive. The officer then has to correct each hold by hand.</p>
-              {results.map(({ example, holds }) => (
-                <LedgerTable
-                  key={example.name}
-                  caption={`${example.title}: first holds and correct shares`}
-                  columns={[{ head: 'Victim' }, { head: 'First hold', numeric: true }, { head: 'Correct share', numeric: true }]}
-                  rows={example.victims.map((victim, i) => ({
-                    key: victim,
-                    cells: [victim, <Amount key="h" paise={holds[i]} />, <Amount key="s" paise={example.shares[i]} />],
-                  }))}
-                />
+      <main className="page">
+        <div className="stack">
+          <h1>The two official examples, recomputed now</h1>
+          <p>
+            The Home Ministry's procedure works two examples by hand. Your browser has just worked them again.{' '}
+            <a href={SOURCE_URL}>Source: MHA SOP for NCRP-CFCFRMS, Annexure V (PDF)</a>
+          </p>
+          {failed && (
+            <Notice role="alert">
+              The engine could not load. <Button onClick={retry}>Try again</Button>
+            </Notice>
+          )}
+          {!failed && !results && <p>Working it out…</p>}
+          {results && (
+            <>
+              {results.map((r) => (
+                <section key={r.example.name} className="section stack">
+                  <h2>{r.example.title}</h2>
+                  <AgainstOfficial result={r} rule="victims_first" />
+                </section>
               ))}
-            </section>
-            <section className="section stack">
-              <h2>The rule matters</h2>
-              <p>
-                The same payments under another rule give another answer. With the oldest money leaving first, B would be
-                left ₹8,873 instead of ₹8,000: the account's own ₹873 goes out before B's money does.
-              </p>
-              <Select label="Rule" value={rule} onChange={(e) => setRule(e.target.value as RuleName)}>
-                {RULES.map((r) => (
-                  <option key={r} value={r}>
-                    {RULE_WORDS[r]}
-                  </option>
+              <section className="section stack">
+                <h2>First holds against the correct share</h2>
+                <p>Banks hold in the order complaints arrive. The officer then has to correct each hold by hand.</p>
+                {results.map(({ example, holds }) => (
+                  <LedgerTable
+                    key={example.name}
+                    caption={`${example.title}: first holds and correct shares`}
+                    columns={[{ head: 'Victim' }, { head: 'First hold', numeric: true }, { head: 'Correct share', numeric: true }]}
+                    rows={example.victims.map((victim, i) => ({
+                      key: victim,
+                      cells: [victim, <Amount key="h" paise={holds[i]} />, <Amount key="s" paise={example.shares[i]} />],
+                    }))}
+                  />
                 ))}
-              </Select>
-              <div data-testid="other-rule">
-                <AgainstOfficial result={results[0]} rule={rule} />
-              </div>
-              <p className="small quiet">
-                The procedure does not name a rule. That money from victims leaves first is our reading, because it is the
-                rule that gives both official answers.
-              </p>
-            </section>
-          </>
-        )}
-        {/* After the examples, so that it never loads first and then jumps down the page. */}
-        {(results || failed) && <Benchmarks />}
+              </section>
+              <section className="section stack">
+                <h2>The rule matters</h2>
+                <p>
+                  The same payments under another rule give another answer. With the oldest money leaving first, B would be
+                  left ₹8,873 instead of ₹8,000: the account's own ₹873 goes out before B's money does.
+                </p>
+                <Select label="Rule" value={rule} onChange={(e) => setRule(e.target.value as RuleName)}>
+                  {RULES.map((r) => (
+                    <option key={r} value={r}>
+                      {RULE_WORDS[r]}
+                    </option>
+                  ))}
+                </Select>
+                <div data-testid="other-rule">
+                  <AgainstOfficial result={results[0]} rule={rule} />
+                </div>
+                <p className="small quiet">
+                  The procedure does not name a rule. That money from victims leaves first is our reading, because it is the
+                  rule that gives both official answers.
+                </p>
+              </section>
+            </>
+          )}
+          {/* After the examples, so that it never loads first and then jumps down the page. */}
+          {(results || failed) && <Benchmarks />}
+        </div>
       </main>
     </>
   );

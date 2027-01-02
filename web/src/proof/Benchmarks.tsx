@@ -1,5 +1,6 @@
 // Numbers from `make bench`, and only from there.
 import { useEffect, useState } from 'react';
+import { Dash } from '../ui/Dash.tsx';
 import { LedgerTable } from '../ui/LedgerTable.tsx';
 
 interface Measured {
@@ -24,7 +25,7 @@ function Results({ caption, data }: { caption: string; data: Measured }) {
         columns={[{ head: 'Measure' }, { head: 'Result', numeric: true }, { head: 'Target', numeric: true }]}
         rows={data.results.map((r) => ({
           key: r.name,
-          cells: [r.name, r.value, r.met === false ? `${r.target} (missed)` : (r.target ?? '')],
+          cells: [r.name, r.value, r.met === false ? `${r.target} (missed)` : r.target || <Dash key="t" meaning="No target" />],
         }))}
       />
     </>

@@ -23,7 +23,7 @@ function Offline({ hasVideo }: { hasVideo: boolean }) {
   return (
     <div className="stack">
       <p>The lab runs on your own machine. It needs Docker.</p>
-      <pre className="field-control" style={{ whiteSpace: 'pre-wrap' }}>{`git clone ${REPO_URL}.git && cd frostline\nmake up    # then open http://localhost:8787/lab`}</pre>
+      <pre className="code-block">{`git clone ${REPO_URL}.git && cd frostline\nmake up    # then open http://localhost:8787/lab`}</pre>
       {hasVideo && (
         <video controls preload="none" width="100%" src={`${import.meta.env.BASE_URL}media/crash.mp4`}>
           A recording of the engine being killed and recovering.
@@ -36,15 +36,22 @@ function Offline({ hasVideo }: { hasVideo: boolean }) {
 function Figure({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <p className="small quiet">{label}</p>
-      <p className="big-amount amount">{value}</p>
+      <p>{label}</p>
+      <p className="metric amount">{value}</p>
     </div>
+  );
+}
+
+function Health({ state }: { state: ServerStats['state'] }) {
+  if (state === 'ready') return <Notice tone="good">The engine is ready.</Notice>;
+  return (
+    <Notice tone={state === 'down' ? 'bad' : 'warn'}>The engine is {state === 'down' ? 'down' : 'recovering'}.</Notice>
   );
 }
 
 function Live({ backend }: { backend: ServerBackend }) {
   const [stats, setStats] = useState<ServerStats | null>(null);
-  const [rates, setRates] = useState<number[]>([]);
+  const [rates, setRates] = useState<(number | null)[]>([]);
   const [log, setLog] = useState<string[]>([]);
   const [problem, setProblem] = useState('');
   const crash = useRef<Crash | null>(null);
@@ -57,7 +64,8 @@ function Live({ backend }: { backend: ServerBackend }) {
         // A cluster with a shard away still reports each shard, so show what it says.
         setStats(up || s.shards?.length ? s : (old) => old && { ...old, state: s.state });
         if (up) last.current = s;
-        setRates((r) => [...r, up ? s.perSecond : 0].slice(-KEEP));
+        // No answer is a gap in the chart, not a rate of nothing.
+        setRates((r) => [...r, up ? s.perSecond : null].slice(-KEEP));
         if (!crash.current) return;
         const next = follow(crash.current, s, Date.now());
         crash.current = next.crash;
@@ -77,7 +85,6 @@ function Live({ backend }: { backend: ServerBackend }) {
     await backend.crash();
   });
 
-  const down = stats !== null && stats.state !== 'ready';
   return (
     <div className="stack">
       <div className="row">
@@ -90,11 +97,11 @@ function Live({ backend }: { backend: ServerBackend }) {
         </Button>
       </div>
       {problem && <Notice role="alert">{problem}</Notice>}
-      {down && <Notice>The engine is {stats.state === 'down' ? 'down' : 'recovering'}.</Notice>}
+      {stats && <Health state={stats.state} />}
       {!stats && <p>Waiting for the engine…</p>}
       {stats && (
         <>
-          <div className="row" style={{ gap: 40, alignItems: 'flex-start' }}>
+          <div className="strip strip-4">
             <Figure label="Payments saved" value={count(stats.payments)} />
             <Figure label="A second" value={count(stats.perSecond)} />
             <Figure label="Commit time, p99" value={`${stats.commitP99Ms.toFixed(1)} ms`} />
