@@ -13,7 +13,8 @@ import { Results } from '../tryit/Results.tsx';
 import { Button } from '../ui/Button.tsx';
 import { SiteHeader } from '../ui/SiteHeader.tsx';
 
-const newSeed = () => 1 + (crypto.getRandomValues(new Uint32Array(1))[0] % 99_999);
+/** 1 to 65,536, each as likely as the next: a 16-bit number needs no remainder taken. */
+const newSeed = () => 1 + crypto.getRandomValues(new Uint16Array(1))[0];
 
 export interface TryProps {
   createBackend?: BackendFactory;
